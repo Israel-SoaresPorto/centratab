@@ -24,14 +24,14 @@ export function SidebarRail<TId extends string = ViewId>({
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-30 flex w-14 flex-col items-center border-r border-border bg-card py-3",
+        "fixed inset-y-0 left-0 z-30 flex w-22 flex-col items-center justify-center p-3",
         className,
       )}
     >
       <TooltipProvider delay={150}>
         <nav
           aria-label="Navegação de views"
-          className="flex flex-col items-center gap-2"
+          className="flex flex-col size-full items-center gap-2 border border-border bg-card p-3 rounded-md"
         >
           {views.map((view) => {
             const Icon = view.icon;

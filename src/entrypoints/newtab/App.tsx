@@ -1,34 +1,42 @@
-import wxtLogo from '/wxt.svg';
-import { useState } from 'react';
+import { useState } from "react";
+import type { ViewId } from "@/app/types";
+import {
+  getEnabledViews,
+  resolveActiveView,
+  type ViewDefinition,
+} from "@/app/view-registry";
+import { SidebarRail } from "@/shared/components/sidebar-rail";
 
-import reactLogo from '@/assets/react.svg';
+export interface AppProps {
+  views?: ViewDefinition[];
+}
 
-function App() {
-  const [count, setCount] = useState(0);
+export function App({ views = getEnabledViews() }: AppProps) {
+  const [selectedViewId, setSelectedViewId] = useState<ViewId | null>(
+    () => views[0]?.id ?? null,
+  );
+
+  const activeView = resolveActiveView(views, selectedViewId);
+  const ActiveComponent = activeView?.component ?? null;
 
   return (
-    <>
-      <div>
-        <a href="https://wxt.dev" target="_blank">
-          <img src={wxtLogo} className="" alt="WXT logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="" alt="React logo" />
-        </a>
-      </div>
-      <h1>WXT + React</h1>
-      <div className="">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="">
-        Click on the WXT and React logos to learn more
-      </p>
-    </>
+    <div className="min-h-screen bg-background text-foreground">
+      <SidebarRail
+        views={views}
+        activeViewId={activeView?.id ?? null}
+        onSelectView={setSelectedViewId}
+      />
+
+      <main className="min-h-screen pl-14">
+        {ActiveComponent ? (
+          <ActiveComponent />
+        ) : (
+          <div className="flex min-h-screen items-center justify-center p-6 text-sm text-muted-foreground">
+            Nenhuma view ativa configurada.
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
 

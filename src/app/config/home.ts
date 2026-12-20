@@ -1,4 +1,4 @@
-import type { Shortcut } from "../types";
+import type { Shortcut } from "./shortcuts";
 
 export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
   {
