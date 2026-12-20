@@ -1,4 +1,4 @@
-import type { Shortcut } from "@/app/types";
+import type { Shortcut } from "@/app/config/shortcuts";
 import { parseSafeHttpUrl } from "@/platform/favicon";
 import { cn } from "@/shared/utils/cn";
 
@@ -15,8 +15,8 @@ export function ShortcutsGrid({ shortcuts, className }: ShortcutsGridProps) {
   );
 
   return (
-    <section aria-label="Atalhos" className={cn("w-full max-w-xl", className)}>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <section aria-label="Atalhos" className={cn("w-full max-w-[90%]", className)}>
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 justify-center">
         {validShortcuts.map((shortcut) => (
           <li key={shortcut.id}>
             <ShortcutCard shortcut={shortcut} />

@@ -44,7 +44,7 @@ export function ShortcutIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
+        "flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function ShortcutIcon({
           onLoad={handleLoad}
           onError={handleError}
           style={{ filter: "var(--favicon-filter)" }}
-          className="size-6 rounded-sm object-contain"
+          className="size-8 rounded-sm object-contain"
         />
       ) : (
         <span

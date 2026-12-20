@@ -1,4 +1,4 @@
-import type { Shortcut } from "@/app/types";
+import type { Shortcut } from "@/app/config/shortcuts";
 import { parseSafeHttpUrl } from "@/platform/favicon";
 import { cn } from "@/shared/utils/cn";
 
@@ -17,11 +17,11 @@ export function ShortcutCard({ shortcut, className }: ShortcutCardProps) {
     <a
       href={safeUrl.href}
       className={cn(
-        "flex flex-col items-center justify-center gap-2.5 rounded-xl border border-border bg-card p-4 text-center text-card-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "flex flex-col items-center justify-center gap-2.5 rounded-xl p-4 text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
-      <ShortcutIcon url={safeUrl.href} title={shortcut.title} />
+      <ShortcutIcon url={safeUrl.href} title={shortcut.title} className="transition-transform hover:scale-105" />
       <span className="w-full truncate text-sm font-medium">
         {shortcut.title}
       </span>
