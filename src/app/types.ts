@@ -1,7 +1,7 @@
-export type ViewId = 'home';
+export type ViewId = "home";
 
 export interface Shortcut {
-  readonly id: string;
-  readonly title: string;
-  readonly url: string;
+  id: string;
+  title: string;
+  url: string;
 }
