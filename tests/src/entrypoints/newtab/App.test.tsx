@@ -14,6 +14,23 @@ describe("App (shell da nova aba)", () => {
     const homeButton = screen.getByRole("button", { name: "Início" });
     expect(homeButton).toHaveAttribute("aria-current", "page");
 
+    const clock = screen.getByRole("region", { name: "Relógio e data" });
+    const search = screen.getByRole("search", { name: "Pesquisa na web" });
+    const shortcuts = screen.getAllByRole("link");
+
+    expect(clock).toBeInTheDocument();
+    expect(search).toBeInTheDocument();
+    expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
+
+    // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
+    expect(
+      clock.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      search.compareDocumentPosition(shortcuts[0]!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
     expect(
       screen.getByRole("region", { name: "Relógio e data" }),
     ).toBeInTheDocument();

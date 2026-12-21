@@ -11,6 +11,6 @@ export default defineConfig({
   manifest: {
     name: "centratab",
     version: "0.1.0",
-    permissions: ["favicon"],
+    permissions: ["favicon", "search"],
   },
 });
