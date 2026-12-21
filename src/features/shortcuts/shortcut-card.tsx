@@ -1,5 +1,5 @@
 import type { Shortcut } from "@/app/config/shortcuts";
-import { parseSafeHttpUrl } from "@/platform/favicon";
+import { parseSafeHttpUrl } from "@/shared/utils/url";
 import { cn } from "@/shared/utils/cn";
 
 import { ShortcutIcon } from "./shortcut-icon";

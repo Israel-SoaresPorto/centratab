@@ -1,18 +1,7 @@
 import { browser } from "wxt/browser";
+import { parseSafeHttpUrl } from "@/shared/utils/url";
 
 export const DEFAULT_FAVICON_SIZE = 32;
-
-export function parseSafeHttpUrl(rawUrl: string): URL | null {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
 
 export function getFaviconUrl(
   pageUrl: string,
