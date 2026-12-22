@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react";
+import { type SyntheticEvent, useState } from "react";
 import { DEFAULT_FAVICON_SIZE, getFaviconUrl } from "@/platform/favicon";
 import { cn } from "@/shared/utils/cn";
 
@@ -62,9 +62,7 @@ export function ShortcutIcon({
           className="size-8 rounded-sm object-contain"
         />
       ) : (
-        <span
-          className="text-sm font-semibold text-foreground select-none"
-        >
+        <span className="text-sm font-semibold text-foreground select-none">
           {getShortcutInitial(title)}
         </span>
       )}

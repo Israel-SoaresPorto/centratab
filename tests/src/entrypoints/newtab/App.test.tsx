@@ -23,11 +23,17 @@ describe("App (shell da nova aba)", () => {
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
 
     // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
+    const firstShortcut = shortcuts[0];
+    expect(firstShortcut).toBeDefined();
+    if (!firstShortcut) {
+      throw new Error("Esperado ao menos um atalho renderizado.");
+    }
+
     expect(
       clock.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      search.compareDocumentPosition(shortcuts[0]!) &
+      search.compareDocumentPosition(firstShortcut) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 

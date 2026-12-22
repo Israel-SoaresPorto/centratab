@@ -33,9 +33,7 @@ describe("ShortcutsGrid", () => {
   it("renderiza sem erros quando a lista de atalhos está vazia", () => {
     render(<ShortcutsGrid shortcuts={[]} />);
 
-    expect(
-      screen.getByRole("region", { name: "Atalhos" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Atalhos" })).toBeInTheDocument();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 

@@ -43,16 +43,16 @@ A ideia principal é separar **o que o usuário vê** (`views`, `features`, `sha
 
 ## Stack utilizada
 
-| Tecnologia | Papel no projeto |
-| --- | --- |
-| **WXT** | Estrutura que facilita criar, testar e empacotar extensões para diferentes navegadores (Chrome e Firefox). |
-| **React** | Construção da interface de forma modular e reativa. |
-| **TypeScript** | Adiciona checagem de tipos ao código, evitando erros comuns durante o desenvolvimento. |
-| **Tailwind CSS** | Estilização rápida e consistente, com suporte nativo ao tema claro/escuro. |
-| **Base UI / shadcn** | Base de componentes acessíveis (como tooltips) adaptados ao visual do projeto. |
-| **Lucide React** | Conjunto de ícones simples e leves para a interface. |
-| **Inter (Fontsource)** | Fonte utilizada na interface, embutida localmente para funcionar offline. |
-| **Vitest + Testing Library** | Testes automatizados para garantir que as funcionalidades continuam funcionando bem. |
+| Tecnologia                   | Papel no projeto                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **WXT**                      | Estrutura que facilita criar, testar e empacotar extensões para diferentes navegadores (Chrome e Firefox). |
+| **React**                    | Construção da interface de forma modular e reativa.                                                        |
+| **TypeScript**               | Adiciona checagem de tipos ao código, evitando erros comuns durante o desenvolvimento.                     |
+| **Tailwind CSS**             | Estilização rápida e consistente, com suporte nativo ao tema claro/escuro.                                 |
+| **Base UI / shadcn**         | Base de componentes acessíveis (como tooltips) adaptados ao visual do projeto.                             |
+| **Lucide React**             | Conjunto de ícones simples e leves para a interface.                                                       |
+| **Inter (Fontsource)**       | Fonte utilizada na interface, embutida localmente para funcionar offline.                                  |
+| **Vitest + Testing Library** | Testes automatizados para garantir que as funcionalidades continuam funcionando bem.                       |
 
 ## Como rodar o projeto
 
@@ -103,7 +103,7 @@ Para carregar a extensão manualmente no Chrome:
 
 ### Comandos úteis
 
-| Comando | O que faz |
-| --- | --- |
-| `pnpm test` | Executa os testes automatizados. |
+| Comando        | O que faz                                              |
+| -------------- | ------------------------------------------------------ |
+| `pnpm test`    | Executa os testes automatizados.                       |
 | `pnpm compile` | Verifica erros de tipagem sem gerar arquivos de build. |

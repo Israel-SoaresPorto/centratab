@@ -27,6 +27,7 @@ export function SearchBar({ className }: SearchBarProps) {
   };
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: jsdom e React ainda não reconhecem a tag <search> com role implícita
     <form
       role="search"
       aria-label="Pesquisa na web"

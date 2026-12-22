@@ -30,7 +30,6 @@ export function formatDate(date: Date): string {
  * Calcula o número de milissegundos restantes até o próximo minuto.
  */
 export function getMsUntilNextMinute(date: Date): number {
-  const elapsedMsInMinute =
-    date.getSeconds() * 1_000 + date.getMilliseconds();
+  const elapsedMsInMinute = date.getSeconds() * 1_000 + date.getMilliseconds();
   return 60_000 - elapsedMsInMinute;
 }

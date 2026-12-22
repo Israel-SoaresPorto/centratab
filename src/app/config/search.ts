@@ -28,13 +28,15 @@ export const DEFAULT_SEARCH_PROVIDER_ID: SearchProviderId = "browser-default";
 
 export const SEARCH_QUERY_PLACEHOLDER = "{query}";
 
+const DEFAULT_SEARCH_PROVIDER: BrowserDefaultSearchProvider = {
+  id: DEFAULT_SEARCH_PROVIDER_ID,
+  name: "Padrão do navegador",
+  placeholder: "Pesquisar na web...",
+  kind: "browser-default",
+};
+
 export const SEARCH_PROVIDERS: readonly SearchProvider[] = [
-  {
-    id: "browser-default",
-    name: "Padrão do navegador",
-    placeholder: "Pesquisar na web...",
-    kind: "browser-default",
-  },
+  DEFAULT_SEARCH_PROVIDER,
   {
     id: "google",
     name: "Google",
@@ -85,11 +87,7 @@ export const SEARCH_PROVIDERS: readonly SearchProvider[] = [
 export function getSearchProviderById(id: SearchProviderId): SearchProvider {
   const provider = SEARCH_PROVIDERS.find((provider) => provider.id === id);
 
-  if (!provider) {
-    return SEARCH_PROVIDERS[0]!; // Retorna o provedor padrão (browser-default) como fallback
-  }
-
-  return provider;
+  return provider ?? DEFAULT_SEARCH_PROVIDER;
 }
 
 /**
@@ -107,5 +105,5 @@ export function getAdjacentSearchProviderId(
   const nextIndex =
     (safeIndex + offset + SEARCH_PROVIDERS.length) % SEARCH_PROVIDERS.length;
 
-  return SEARCH_PROVIDERS[nextIndex]?.id!;
+  return SEARCH_PROVIDERS[nextIndex]?.id ?? DEFAULT_SEARCH_PROVIDER_ID;
 }

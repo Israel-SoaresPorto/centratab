@@ -1,11 +1,11 @@
 import {
+  type FormEvent,
+  type KeyboardEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
   useState,
-  type FormEvent,
-  type KeyboardEvent,
-  type RefObject,
 } from "react";
 import {
   DEFAULT_SEARCH_PROVIDER_ID,

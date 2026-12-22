@@ -1,7 +1,7 @@
-import { Clock } from "@/features/clock/clock";
-import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
 import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { Clock } from "@/features/clock/clock";
 import { SearchBar } from "@/features/search/search-bar";
+import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
 
 export function HomeView() {
   return (
