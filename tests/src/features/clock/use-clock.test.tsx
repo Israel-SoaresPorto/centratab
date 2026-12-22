@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useClock } from "@/features/clock/use-clock";
 
 function setVisibilityState(state: "visible" | "hidden") {
@@ -110,7 +110,7 @@ describe("useClock", () => {
     expect(removeEventListenerSpy).not.toHaveBeenCalled();
 
     unmount();
-  
+
     expect(vi.getTimerCount()).toBe(0);
     expect(removeEventListenerSpy).toHaveBeenCalled();
 

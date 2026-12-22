@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
-import {
-  DEFAULT_FAVICON_SIZE,
-  getFaviconUrl,
-} from "@/platform/favicon";
+import { DEFAULT_FAVICON_SIZE, getFaviconUrl } from "@/platform/favicon";
 
 describe("platform/favicon", () => {
   afterEach(() => {
@@ -14,7 +11,10 @@ describe("platform/favicon", () => {
     const faviconUrl = getFaviconUrl("https://github.com", 64);
 
     expect(faviconUrl).not.toBeNull();
-    const parsed = new URL(faviconUrl!);
+    if (!faviconUrl) {
+      throw new Error("Esperada URL de favicon válida.");
+    }
+    const parsed = new URL(faviconUrl);
     expect(parsed.pathname).toBe("/_favicon/");
     expect(parsed.searchParams.get("pageUrl")).toBe("https://github.com/");
     expect(parsed.searchParams.get("size")).toBe("64");
@@ -22,7 +22,11 @@ describe("platform/favicon", () => {
 
   it("usa o tamanho padrão quando size é inválido ou menor que 16", () => {
     const faviconUrl = getFaviconUrl("https://github.com", 4);
-    const parsed = new URL(faviconUrl!);
+    expect(faviconUrl).not.toBeNull();
+    if (!faviconUrl) {
+      throw new Error("Esperada URL de favicon válida.");
+    }
+    const parsed = new URL(faviconUrl);
 
     expect(parsed.searchParams.get("size")).toBe(String(DEFAULT_FAVICON_SIZE));
   });

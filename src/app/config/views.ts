@@ -1,3 +1,3 @@
 import type { ViewId } from "../types";
 
-export const ENABLED_VIEWS: readonly ViewId[] = ['home'];
+export const ENABLED_VIEWS: readonly ViewId[] = ["home"];

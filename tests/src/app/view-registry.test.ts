@@ -35,7 +35,7 @@ describe("config e view-registry", () => {
     expect(ENABLED_VIEWS).toEqual(["home"]);
 
     const views = getEnabledViews();
-    
+
     expect(views).toHaveLength(1);
     expect(views[0]?.id).toBe("home");
     expect(views[0]?.title).toBe("Início");

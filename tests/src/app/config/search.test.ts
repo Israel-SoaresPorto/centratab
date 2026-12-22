@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SEARCH_PROVIDER_ID,
-  SEARCH_PROVIDERS,
-  SEARCH_QUERY_PLACEHOLDER,
   getAdjacentSearchProviderId,
   getSearchProviderById,
+  SEARCH_PROVIDERS,
+  SEARCH_QUERY_PLACEHOLDER,
   type SearchProviderId,
 } from "@/app/config/search";
 
@@ -37,9 +37,9 @@ describe("app/config/search", () => {
 
   it("retorna o provedor por ID e aplica fallback seguro para o padrão", () => {
     expect(getSearchProviderById("github").name).toBe("GitHub");
-    expect(
-      getSearchProviderById("inexistente" as SearchProviderId).id,
-    ).toBe(DEFAULT_SEARCH_PROVIDER_ID);
+    expect(getSearchProviderById("inexistente" as SearchProviderId).id).toBe(
+      DEFAULT_SEARCH_PROVIDER_ID,
+    );
   });
 
   it("alterna provedores de forma circular para frente e para trás", () => {

@@ -1,8 +1,8 @@
-import type { ComponentType } from "react";
 import { Home, type LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
+import { HomeView } from "@/views/home-view";
 import { ENABLED_VIEWS } from "./config/views";
 import type { ViewId } from "./types";
-import { HomeView } from "@/views/home-view";
 
 export interface ViewDefinition<T extends string = ViewId> {
   id: T;

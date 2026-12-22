@@ -36,6 +36,9 @@ jobs:
       - name: Instalar dependências
         run: pnpm install --frozen-lockfile
 
+      - name: Verificar lint e formatação (Biome)
+        run: pnpm check
+
       - name: Verificar tipos (TypeScript)
         run: pnpm compile
 

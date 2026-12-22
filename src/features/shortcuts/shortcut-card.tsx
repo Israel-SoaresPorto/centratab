@@ -1,6 +1,6 @@
 import type { Shortcut } from "@/app/config/shortcuts";
-import { parseSafeHttpUrl } from "@/shared/utils/url";
 import { cn } from "@/shared/utils/cn";
+import { parseSafeHttpUrl } from "@/shared/utils/url";
 
 import { ShortcutIcon } from "./shortcut-icon";
 
@@ -21,7 +21,11 @@ export function ShortcutCard({ shortcut, className }: ShortcutCardProps) {
         className,
       )}
     >
-      <ShortcutIcon url={safeUrl.href} title={shortcut.title} className="transition-transform hover:scale-105" />
+      <ShortcutIcon
+        url={safeUrl.href}
+        title={shortcut.title}
+        className="transition-transform hover:scale-105"
+      />
       <span className="w-full truncate text-sm font-medium">
         {shortcut.title}
       </span>
