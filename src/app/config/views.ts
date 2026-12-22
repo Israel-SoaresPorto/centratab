@@ -18,6 +18,8 @@ export function isViewId(value: unknown): value is ViewId {
 /**
  * Normaliza as configurações de views fornecidas.
  * Se o valor fornecido não for um registro, retorna as configurações padrão.
+ * Uma lista vazia `enabled: []` é preservada intencionalmente; já uma lista
+ * não vazia composta apenas por IDs inválidos faz fallback para `ENABLED_VIEWS`.
  */
 export function normalizeViewsSettings(raw: unknown): ViewsSettings {
   const defaultEnabled: ViewId[] = [...ENABLED_VIEWS];

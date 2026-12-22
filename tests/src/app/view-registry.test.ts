@@ -1,7 +1,7 @@
 import { Bookmark, Home } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { ENABLED_VIEWS } from "@/app/config/views";
 import {
   getEnabledViews,
