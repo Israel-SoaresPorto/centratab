@@ -12,6 +12,7 @@ O **CentraTab** é uma extensão de navegador de nova aba minimalista, rápida e
 - **UI:** React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Base UI (`@base-ui/react`), shadcn (`style: "base-nova"`), `lucide-react`, `class-variance-authority`
 - **Tipografia:** `@fontsource-variable/inter` (embutida localmente para uso offline)
 - **Testes:** Vitest 5 (`WxtVitest`), Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), `jsdom`
+- **Lint e formatação:** Biome (`@biomejs/biome`, configurado em `biome.json`)
 - **Gerenciador de pacotes:** `pnpm` (CI usa `pnpm@10` e Node.js `22`)
 
 ### Arquitetura (`src/`)
@@ -38,6 +39,10 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 - Servidor de dev (Chrome/Chromium): `pnpm dev`
 - Servidor de dev (Firefox): `pnpm dev:firefox`
 - Checagem de tipos (TypeScript): `pnpm compile` (`tsc --noEmit`)
+- Checagem de lint e formatação (Biome): `pnpm check` (`biome check .`)
+- Corrigir lint e formatação automaticamente: `pnpm check:fix` (`biome check --write .`)
+- Executar apenas lint: `pnpm lint` (`biome lint .`)
+- Formatar arquivos: `pnpm format` (`biome format --write .`)
 - Executar testes: `pnpm test` (`vitest run`)
 - Build de produção (Chrome): `pnpm build`
 - Build de produção (Firefox): `pnpm build:firefox`
@@ -89,17 +94,18 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 - **Exports:** prefira exports nomeados para componentes, hooks e funções (`App.tsx` também mantém export default).
 - **Tipos:** exporte interfaces de props/estado explícitas junto ao módulo (`ClockProps`, `SidebarRailProps`, `ClockState`).
 - **Classes CSS:** use `cn(...)` de `@/shared/utils/cn` ao combinar classes dinâmicas ou aceitar `className`.
-- **Lint/formatação:** não há ESLint nem Prettier configurados no momento; a verificação estática obrigatória é `pnpm compile`.
+- **Lint/formatação:** configurado com **Biome** (`biome.json`), utilizando 2 espaços de indentação, aspas duplas, ponto e vírgula, organização automática de imports e suporte a diretivas do Tailwind CSS v4. A regra `noRestrictedImports` bloqueia imports diretos de `wxt/browser` fora de `src/platform/` (e `tests/src/platform/`). Execute `pnpm check` (ou `pnpm check:fix`) junto com `pnpm compile`.
 
 ## Build, CI/CD e Release
 
 - Os artefatos de build e pacotes `.zip` são gerados em `.output/` (ex.: `.output/chrome-mv3`, `.output/*.zip`).
 - **CI (`.github/workflows/ci.yml`):** dispara em push e PR para `main`, executando:
   1. `pnpm install --frozen-lockfile`
-  2. `pnpm compile`
-  3. `pnpm test`
-  4. `pnpm build`
-- **Release (`.github/workflows/release.yml`):** dispara ao publicar tags `v*`. Verifica se a tag coincide com `version` em `package.json`, executa `pnpm compile`, `pnpm test`, `pnpm zip` e cria a GitHub Release anexando `.output/*.zip`.
+  2. `pnpm check`
+  3. `pnpm compile`
+  4. `pnpm test`
+  5. `pnpm build`
+- **Release (`.github/workflows/release.yml`):** dispara ao publicar tags `v*`. Verifica se a tag coincide com `version` em `package.json`, executa `pnpm check`, `pnpm compile`, `pnpm test`, `pnpm zip` e cria a GitHub Release anexando `.output/*.zip`.
 
 ## Segurança e Privacidade
 
@@ -112,6 +118,7 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 
 - Siga **Conventional Commits** em português, alinhado ao histórico do repositório (ex.: `feat(home): ...`, `fix(config): ...`, `refactor(shortcuts): ...`, `chore: ...`).
 - Antes de concluir alterações ou abrir PR, execute e mantenha verdes:
+  - `pnpm check`
   - `pnpm compile`
   - `pnpm test`
   - `pnpm build`

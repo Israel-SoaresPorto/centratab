@@ -40,6 +40,9 @@ jobs:
             exit 1
           fi
 
+      - name: Verificar lint e formatação (Biome)
+        run: pnpm check
+
       - name: Verificar tipos (TypeScript)
         run: pnpm compile
 
