@@ -5,20 +5,15 @@ import {
   resolveActiveView,
   resolveEnabledViews,
   VIEW_REGISTRY,
-  type ViewDefinition,
 } from "@/app/view-registry";
 import { SidebarRail } from "@/shared/components/sidebar-rail";
 
-export interface AppProps {
-  views?: ViewDefinition[];
-}
-
-export function App({ views }: AppProps) {
-  const { settings, updateSettings } = useSettings();
+export function App() {
+  const { settings, isLoaded, updateSettings } = useSettings();
 
   const resolvedViews = useMemo(
-    () => views ?? resolveEnabledViews(settings.views.enabled, VIEW_REGISTRY),
-    [views, settings.views.enabled],
+    () => resolveEnabledViews(settings.views.enabled, VIEW_REGISTRY),
+    [settings.views.enabled],
   );
 
   const activeView = resolveActiveView(
@@ -29,6 +24,10 @@ export function App({ views }: AppProps) {
 
   const handleSelectView = useCallback(
     (viewId: ViewId) => {
+      if (viewId === settings.views.lastActiveId) {
+        return;
+      }
+
       void updateSettings((current) => ({
         ...current,
         views: {
@@ -37,8 +36,12 @@ export function App({ views }: AppProps) {
         },
       }));
     },
-    [updateSettings],
+    [settings.views.lastActiveId, updateSettings],
   );
+
+  if (!isLoaded) {
+    return <div className="min-h-screen bg-background text-foreground" />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">

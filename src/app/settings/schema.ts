@@ -5,12 +5,7 @@ import {
   type Shortcut,
   type ShortcutGroup,
 } from "@/app/config/shortcuts";
-import {
-  ENABLED_VIEWS,
-  normalizeViewsSettings,
-  type ViewsSettings,
-} from "@/app/config/views";
-import type { ViewId } from "@/app/types";
+import { normalizeViewsSettings, type ViewsSettings } from "@/app/config/views";
 import { isOneOf, isRecord } from "@/shared/utils/types";
 
 export const SETTINGS_SCHEMA_VERSION = 1 as const;
@@ -67,25 +62,33 @@ export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
 };
 
 /**
+ * Erro lançado quando as configurações armazenadas possuem uma versão de schema
+ * desconhecida ou superior à suportada por esta versão da extensão.
+ */
+export class UnsupportedSettingsVersionError extends Error {
+  readonly foundVersion: unknown;
+
+  constructor(foundVersion: unknown) {
+    super(
+      `Versão de configurações não suportada: ${String(foundVersion)} (suportada: ${SETTINGS_SCHEMA_VERSION}).`,
+    );
+    this.name = "UnsupportedSettingsVersionError";
+    this.foundVersion = foundVersion;
+  }
+}
+
+/**
  * Cria uma nova instância das configurações padrão da v1.
  */
 export function createDefaultUserSettings(): UserSettings {
-  const enabledViews: ViewId[] = [...ENABLED_VIEWS];
-
   return {
     version: SETTINGS_SCHEMA_VERSION,
-    views: {
-      enabled: enabledViews,
-      lastActiveId: enabledViews[0] ?? null,
-    },
+    views: normalizeViewsSettings(undefined),
     shortcuts: createDefaultShortcuts(),
     shortcutGroups: [],
     appearance: { ...DEFAULT_APPEARANCE_SETTINGS },
   };
 }
-
-export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> =
-  createDefaultUserSettings();
 
 function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
   if (!isRecord(raw)) {
@@ -112,27 +115,63 @@ function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
 }
 
 /**
+ * Migra configurações brutas para a versão atual do schema (`v1`).
+ * Retorna `null` quando o valor não é um objeto válido (permitindo fallback seguro).
+ * Lança `UnsupportedSettingsVersionError` para versões desconhecidas ou futuras,
+ * evitando perda silenciosa de dados em downgrades ou versões ainda sem migração.
+ */
+export function migrateSettings(raw: unknown): Record<string, unknown> | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+
+  if (raw.version === undefined) {
+    return raw;
+  }
+
+  switch (raw.version) {
+    case SETTINGS_SCHEMA_VERSION:
+      return raw;
+    default:
+      throw new UnsupportedSettingsVersionError(raw.version);
+  }
+}
+
+/**
+ * Valida, migra e normaliza configurações brutas.
+ * Diferente de `normalizeUserSettings`, propaga `UnsupportedSettingsVersionError`
+ * quando encontra uma versão desconhecida ou superior à suportada.
+ */
+export function parseUserSettings(raw: unknown): UserSettings {
+  const migrated = migrateSettings(raw);
+  if (!migrated) {
+    return createDefaultUserSettings();
+  }
+
+  const shortcutGroups = normalizeShortcutGroups(migrated.shortcutGroups);
+  const validGroupIds = new Set(shortcutGroups.map((group) => group.id));
+
+  return {
+    version: SETTINGS_SCHEMA_VERSION,
+    views: normalizeViewsSettings(migrated.views),
+    shortcuts: normalizeShortcuts(migrated.shortcuts, validGroupIds),
+    shortcutGroups,
+    appearance: normalizeAppearanceSettings(migrated.appearance),
+  };
+}
+
+/**
  * Valida e normaliza configurações brutas vindas do storage ou de importação,
  * aplicando fallback seguro para os padrões da v1 em caso de dados ausentes,
  * parciais, corrompidos ou com versão incompatível.
  */
 export function normalizeUserSettings(raw: unknown): UserSettings {
-  if (!isRecord(raw)) {
-    return createDefaultUserSettings();
+  try {
+    return parseUserSettings(raw);
+  } catch (error) {
+    if (error instanceof UnsupportedSettingsVersionError) {
+      return createDefaultUserSettings();
+    }
+    throw error;
   }
-
-  if (raw.version !== undefined && raw.version !== SETTINGS_SCHEMA_VERSION) {
-    return createDefaultUserSettings();
-  }
-
-  const shortcutGroups = normalizeShortcutGroups(raw.shortcutGroups);
-  const validGroupIds = new Set(shortcutGroups.map((group) => group.id));
-
-  return {
-    version: SETTINGS_SCHEMA_VERSION,
-    views: normalizeViewsSettings(raw.views),
-    shortcuts: normalizeShortcuts(raw.shortcuts, validGroupIds),
-    shortcutGroups,
-    appearance: normalizeAppearanceSettings(raw.appearance),
-  };
 }

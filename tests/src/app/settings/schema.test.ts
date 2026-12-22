@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { ENABLED_VIEWS } from "@/app/config/views";
 import {
   createDefaultUserSettings,
   DEFAULT_APPEARANCE_SETTINGS,
+  migrateSettings,
   normalizeUserSettings,
+  parseUserSettings,
   SETTINGS_SCHEMA_VERSION,
+  UnsupportedSettingsVersionError,
 } from "@/app/settings/schema";
 
 describe("settings schema", () => {
@@ -239,5 +242,23 @@ describe("settings schema", () => {
       shortcuts: [],
     });
     expect(intentionallyEmpty.shortcuts).toEqual([]);
+  });
+
+  it("migra dados v1/sem versão e lança UnsupportedSettingsVersionError para versões incompatíveis", () => {
+    expect(migrateSettings(null)).toBeNull();
+    expect(migrateSettings("invalido")).toBeNull();
+
+    const withoutVersion = { appearance: { theme: "nord" } };
+    expect(migrateSettings(withoutVersion)).toBe(withoutVersion);
+
+    const v1 = { version: 1, appearance: { theme: "dracula" } };
+    expect(migrateSettings(v1)).toBe(v1);
+
+    expect(() => migrateSettings({ version: 2 })).toThrow(
+      UnsupportedSettingsVersionError,
+    );
+    expect(() => parseUserSettings({ version: 99 })).toThrow(
+      UnsupportedSettingsVersionError,
+    );
   });
 });
