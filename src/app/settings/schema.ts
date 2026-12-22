@@ -1,0 +1,138 @@
+import {
+  createDefaultShortcuts,
+  normalizeShortcutGroups,
+  normalizeShortcuts,
+  type Shortcut,
+  type ShortcutGroup,
+} from "@/app/config/shortcuts";
+import {
+  ENABLED_VIEWS,
+  normalizeViewsSettings,
+  type ViewsSettings,
+} from "@/app/config/views";
+import type { ViewId } from "@/app/types";
+import { isOneOf, isRecord } from "@/shared/utils/types";
+
+export const SETTINGS_SCHEMA_VERSION = 1 as const;
+
+export const THEME_IDS = [
+  "clean-minimal",
+  "soft-paper",
+  "dracula",
+  "nord",
+  "sage-nature",
+  "midnight",
+] as const;
+
+export type ThemeId = (typeof THEME_IDS)[number];
+
+export const COLOR_MODES = ["system", "light", "dark"] as const;
+
+export type ColorMode = (typeof COLOR_MODES)[number];
+
+export const FONT_FAMILIES = ["sans", "serif", "mono"] as const;
+
+export type FontFamily = (typeof FONT_FAMILIES)[number];
+
+export const FONT_SCALES = ["sm", "md", "lg"] as const;
+
+export type FontScale = (typeof FONT_SCALES)[number];
+
+export const DENSITIES = ["compact", "spacious"] as const;
+
+export type Density = (typeof DENSITIES)[number];
+
+export interface AppearanceSettings {
+  theme: ThemeId;
+  colorMode: ColorMode;
+  fontFamily: FontFamily;
+  fontScale: FontScale;
+  density: Density;
+}
+
+export interface UserSettings {
+  version: typeof SETTINGS_SCHEMA_VERSION;
+  views: ViewsSettings;
+  shortcuts: Shortcut[];
+  shortcutGroups: ShortcutGroup[];
+  appearance: AppearanceSettings;
+}
+
+export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
+  theme: "clean-minimal",
+  colorMode: "system",
+  fontFamily: "sans",
+  fontScale: "md",
+  density: "spacious",
+};
+
+/**
+ * Cria uma nova instância das configurações padrão da v1.
+ */
+export function createDefaultUserSettings(): UserSettings {
+  const enabledViews: ViewId[] = [...ENABLED_VIEWS];
+
+  return {
+    version: SETTINGS_SCHEMA_VERSION,
+    views: {
+      enabled: enabledViews,
+      lastActiveId: enabledViews[0] ?? null,
+    },
+    shortcuts: createDefaultShortcuts(),
+    shortcutGroups: [],
+    appearance: { ...DEFAULT_APPEARANCE_SETTINGS },
+  };
+}
+
+export const DEFAULT_USER_SETTINGS: Readonly<UserSettings> =
+  createDefaultUserSettings();
+
+function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
+  if (!isRecord(raw)) {
+    return { ...DEFAULT_APPEARANCE_SETTINGS };
+  }
+
+  return {
+    theme: isOneOf(raw.theme, THEME_IDS)
+      ? raw.theme
+      : DEFAULT_APPEARANCE_SETTINGS.theme,
+    colorMode: isOneOf(raw.colorMode, COLOR_MODES)
+      ? raw.colorMode
+      : DEFAULT_APPEARANCE_SETTINGS.colorMode,
+    fontFamily: isOneOf(raw.fontFamily, FONT_FAMILIES)
+      ? raw.fontFamily
+      : DEFAULT_APPEARANCE_SETTINGS.fontFamily,
+    fontScale: isOneOf(raw.fontScale, FONT_SCALES)
+      ? raw.fontScale
+      : DEFAULT_APPEARANCE_SETTINGS.fontScale,
+    density: isOneOf(raw.density, DENSITIES)
+      ? raw.density
+      : DEFAULT_APPEARANCE_SETTINGS.density,
+  };
+}
+
+/**
+ * Valida e normaliza configurações brutas vindas do storage ou de importação,
+ * aplicando fallback seguro para os padrões da v1 em caso de dados ausentes,
+ * parciais, corrompidos ou com versão incompatível.
+ */
+export function normalizeUserSettings(raw: unknown): UserSettings {
+  if (!isRecord(raw)) {
+    return createDefaultUserSettings();
+  }
+
+  if (raw.version !== undefined && raw.version !== SETTINGS_SCHEMA_VERSION) {
+    return createDefaultUserSettings();
+  }
+
+  const shortcutGroups = normalizeShortcutGroups(raw.shortcutGroups);
+  const validGroupIds = new Set(shortcutGroups.map((group) => group.id));
+
+  return {
+    version: SETTINGS_SCHEMA_VERSION,
+    views: normalizeViewsSettings(raw.views),
+    shortcuts: normalizeShortcuts(raw.shortcuts, validGroupIds),
+    shortcutGroups,
+    appearance: normalizeAppearanceSettings(raw.appearance),
+  };
+}
