@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
 
 describe("ShortcutsGrid", () => {
@@ -41,11 +41,17 @@ describe("ShortcutsGrid", () => {
     const { container } = render(
       <ShortcutsGrid
         shortcuts={[
-          { id: "xss-url", title: "Malicioso", url: "javascript:alert(1)" },
+          {
+            id: "xss-url",
+            title: "Malicioso",
+            url: "javascript:alert(1)",
+            groupId: null,
+          },
           {
             id: "xss-title",
             title: "<script>alert(1)</script>",
             url: "https://example.com",
+            groupId: null,
           },
         ]}
       />,
