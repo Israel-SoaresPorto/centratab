@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-
 import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { createDefaultUserSettings } from "@/app/settings/schema";
+import { SettingsProvider } from "@/app/settings/settings-context";
 import { App } from "@/entrypoints/newtab/App";
+import { saveSettings } from "@/platform/storage";
 
 describe("App (shell da nova aba)", () => {
   it("renderiza o SidebarRail com Início ativa, exibe tooltip no hover e renderiza a HomeView", async () => {
@@ -53,5 +55,55 @@ describe("App (shell da nova aba)", () => {
     expect(
       screen.getByText("Nenhuma view ativa configurada."),
     ).toBeInTheDocument();
+  });
+
+  it("carrega views e atalhos persistidos do storage via SettingsProvider", async () => {
+    await saveSettings({
+      ...createDefaultUserSettings(),
+      shortcuts: [
+        {
+          id: "custom-1",
+          title: "Documentação",
+          url: "https://developer.mozilla.org",
+          groupId: null,
+        },
+      ],
+    });
+
+    render(
+      <SettingsProvider>
+        <App />
+      </SettingsProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+    });
+
+    expect(screen.getByRole("link", { name: /Documentação/i })).toHaveAttribute(
+      "href",
+      "https://developer.mozilla.org/",
+    );
+  });
+
+  it("respeita lista vazia de views habilitadas salva no storage", async () => {
+    await saveSettings({
+      ...createDefaultUserSettings(),
+      views: {
+        enabled: [],
+        lastActiveId: null,
+      },
+    });
+
+    render(
+      <SettingsProvider>
+        <App />
+      </SettingsProvider>,
+    );
+
+    expect(
+      await screen.findByText("Nenhuma view ativa configurada."),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 });

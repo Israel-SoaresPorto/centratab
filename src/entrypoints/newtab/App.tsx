@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useSettings } from "@/app/settings/settings-context";
 import type { ViewId } from "@/app/types";
 import {
-  getEnabledViews,
   resolveActiveView,
+  resolveEnabledViews,
+  VIEW_REGISTRY,
   type ViewDefinition,
 } from "@/app/view-registry";
 import { SidebarRail } from "@/shared/components/sidebar-rail";
@@ -11,20 +13,39 @@ export interface AppProps {
   views?: ViewDefinition[];
 }
 
-export function App({ views = getEnabledViews() }: AppProps) {
-  const [selectedViewId, setSelectedViewId] = useState<ViewId | null>(
-    () => views[0]?.id ?? null,
+export function App({ views }: AppProps) {
+  const { settings, updateSettings } = useSettings();
+
+  const resolvedViews = useMemo(
+    () => views ?? resolveEnabledViews(settings.views.enabled, VIEW_REGISTRY),
+    [views, settings.views.enabled],
   );
 
-  const activeView = resolveActiveView(views, selectedViewId);
+  const activeView = resolveActiveView(
+    resolvedViews,
+    settings.views.lastActiveId,
+  );
   const ActiveComponent = activeView?.component ?? null;
+
+  const handleSelectView = useCallback(
+    (viewId: ViewId) => {
+      void updateSettings((current) => ({
+        ...current,
+        views: {
+          ...current.views,
+          lastActiveId: viewId,
+        },
+      }));
+    },
+    [updateSettings],
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SidebarRail
-        views={views}
+        views={resolvedViews}
         activeViewId={activeView?.id ?? null}
-        onSelectView={setSelectedViewId}
+        onSelectView={handleSelectView}
       />
 
       <main className="min-h-screen pl-14">
