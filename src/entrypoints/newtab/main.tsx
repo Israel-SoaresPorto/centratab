@@ -3,7 +3,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/styles/theme.css";
 import "@/styles/base.css";
-import { SettingsProvider } from "@/app/settings/settings-context";
+import { SettingsProvider } from "@/features/settings/settings-context.tsx";
 import App from "./App.tsx";
 
 const rootElement = document.getElementById("root");

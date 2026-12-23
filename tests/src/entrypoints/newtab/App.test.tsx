@@ -1,14 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { createDefaultUserSettings } from "@/app/settings/schema";
-import { SettingsProvider } from "@/app/settings/settings-context";
 import { App } from "@/entrypoints/newtab/App";
+import { SettingsProvider } from "@/features/settings/settings-context";
 import * as storage from "@/platform/storage";
 
-describe("App (shell da nova aba)", () => {
-  it("aguarda a hidratação antes de renderizar views e evita flash dos padrões", async () => {
+describe("App (tela Início da nova aba)", () => {
+  it("aguarda a hidratação do storage antes de renderizar os atalhos", async () => {
     let resolveLoad!: (
       value: ReturnType<typeof createDefaultUserSettings>,
     ) => void;
@@ -25,7 +24,6 @@ describe("App (shell da nova aba)", () => {
       </SettingsProvider>,
     );
 
-    expect(screen.queryByRole("button", { name: "Início" })).toBeNull();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
 
     resolveLoad({
@@ -48,19 +46,14 @@ describe("App (shell da nova aba)", () => {
     loadSpy.mockRestore();
   });
 
-  it("renderiza o SidebarRail com Início ativa, exibe tooltip no hover e renderiza a HomeView", async () => {
-    const user = userEvent.setup();
-
+  it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", async () => {
     render(
       <SettingsProvider>
         <App />
       </SettingsProvider>,
     );
 
-    const homeButton = await screen.findByRole("button", { name: "Início" });
-    expect(homeButton).toHaveAttribute("aria-current", "page");
-
-    const clock = screen.getByRole("region", { name: "Relógio e data" });
+    const clock = await screen.findByRole("region", { name: "Relógio e data" });
     const search = screen.getByRole("search", { name: "Pesquisa na web" });
     const shortcuts = screen.getAllByRole("link");
 
@@ -68,7 +61,6 @@ describe("App (shell da nova aba)", () => {
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
 
-    // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
     const firstShortcut = shortcuts[0];
     expect(firstShortcut).toBeDefined();
     if (!firstShortcut) {
@@ -82,29 +74,9 @@ describe("App (shell da nova aba)", () => {
       search.compareDocumentPosition(firstShortcut) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-
-    await user.hover(homeButton);
-    expect(await screen.findByText("Início")).toBeInTheDocument();
   });
 
-  it("não grava no storage ao clicar na view que já está ativa", async () => {
-    const user = userEvent.setup();
-    const updateSpy = vi.spyOn(storage, "updateSettings");
-
-    render(
-      <SettingsProvider>
-        <App />
-      </SettingsProvider>,
-    );
-
-    const homeButton = await screen.findByRole("button", { name: "Início" });
-    await user.click(homeButton);
-
-    expect(updateSpy).not.toHaveBeenCalled();
-    updateSpy.mockRestore();
-  });
-
-  it("carrega views e atalhos persistidos do storage via SettingsProvider", async () => {
+  it("carrega atalhos persistidos do storage via SettingsProvider", async () => {
     await storage.saveSettings({
       ...createDefaultUserSettings(),
       shortcuts: [
@@ -133,12 +105,11 @@ describe("App (shell da nova aba)", () => {
     );
   });
 
-  it("respeita lista vazia de views habilitadas salva no storage", async () => {
+  it("oculta o relógio quando features.clock está desativado no storage", async () => {
     await storage.saveSettings({
       ...createDefaultUserSettings(),
-      views: {
-        enabled: [],
-        lastActiveId: null,
+      features: {
+        clock: false,
       },
     });
 
@@ -148,9 +119,15 @@ describe("App (shell da nova aba)", () => {
       </SettingsProvider>,
     );
 
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: "Relógio e data" }),
+      ).not.toBeInTheDocument();
+    });
+
     expect(
-      await screen.findByText("Nenhuma view ativa configurada."),
+      screen.getByRole("search", { name: "Pesquisa na web" }),
     ).toBeInTheDocument();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getAllByRole("link")).toHaveLength(DEFAULT_SHORTCUTS.length);
   });
 });

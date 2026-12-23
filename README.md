@@ -21,8 +21,7 @@ O **CentraTab** substitui a página padrão de nova aba do navegador por um pain
 - **Grade de atalhos rápidos:** reúne os principais links em um layout responsivo que se adapta bem a diferentes tamanhos de tela (atualmente traz GitHub, Gmail, Google Calendar, YouTube, Notion e MDN Web Docs pré-configurados).
 - **Ícones reais dos sites (com proteção):** busca os favicons diretamente do cache local do navegador, sem fazer requisições para serviços externos. Caso um site não tenha ícone disponível ou ocorra alguma falha ao carregar, o card exibe automaticamente a letra inicial do nome do atalho.
 - **Tema claro e escuro automático:** adapta as cores da interface de acordo com a preferência do seu sistema operacional, com aparência suave e consistente.
-- **Barra lateral navegável:** conta com uma barra lateral minimalista com dicas de texto (tooltips) preparada para abrigar novas páginas e funcionalidades no futuro.
-- **Leve, privado e offline:** não coleta dados, não envia informações pela internet e solicita apenas a permissão local `favicon` para exibir os ícones em cache do navegador.
+- **Leve, privado e offline:** não coleta dados, não envia informações pela internet e solicita apenas permissões locais do navegador.
 
 ## Arquitetura (resumo)
 
@@ -31,15 +30,14 @@ O projeto foi organizado para que cada parte tenha um papel claro e seja fácil 
 ```text
 src/
 ├── entrypoints/   # Ponto de entrada da extensão (a página de nova aba)
-├── app/           # Configurações gerais, tipos e registro das páginas ativas
-├── views/         # Telas completas exibidas na área principal (ex.: Início)
-├── features/      # Funcionalidades independentes (relógio e grade de atalhos)
-├── shared/        # Componentes visuais reutilizáveis (ex.: barra lateral e tooltip)
-├── platform/      # Ponte com recursos nativos do navegador (ex.: cache de favicons)
+├── app/           # Configurações gerais e preferências do usuário
+├── features/      # Funcionalidades independentes (relógio, busca e grade de atalhos)
+├── shared/        # Componentes visuais reutilizáveis e utilitários
+├── platform/      # Ponte com recursos nativos do navegador (favicon, search, storage)
 └── styles/        # Estilos globais e paleta de cores (claro/escuro)
 ```
 
-A ideia principal é separar **o que o usuário vê** (`views`, `features`, `shared`), **como o projeto é configurado** (`app`) e **o que depende diretamente do navegador** (`platform`). Assim, adicionar uma nova tela ou alterar uma funcionalidade fica simples e seguro.
+A ideia principal é separar **o que o usuário vê** (`entrypoints`, `features`, `shared`), **como o projeto é configurado** (`app`) e **o que depende diretamente do navegador** (`platform`). Assim, evoluir ou adicionar uma nova funcionalidade fica simples e seguro.
 
 ## Stack utilizada
 

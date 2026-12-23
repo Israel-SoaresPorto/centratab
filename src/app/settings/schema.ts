@@ -5,7 +5,6 @@ import {
   type Shortcut,
   type ShortcutGroup,
 } from "@/app/config/shortcuts";
-import { normalizeViewsSettings, type ViewsSettings } from "@/app/config/views";
 import { isOneOf, isRecord } from "@/shared/utils/types";
 
 export const SETTINGS_SCHEMA_VERSION = 1 as const;
@@ -45,13 +44,21 @@ export interface AppearanceSettings {
   density: Density;
 }
 
+export interface FeaturesSettings {
+  clock: boolean;
+}
+
 export interface UserSettings {
   version: typeof SETTINGS_SCHEMA_VERSION;
-  views: ViewsSettings;
+  features: FeaturesSettings;
   shortcuts: Shortcut[];
   shortcutGroups: ShortcutGroup[];
   appearance: AppearanceSettings;
 }
+
+export const DEFAULT_FEATURES_SETTINGS: Readonly<FeaturesSettings> = {
+  clock: true,
+};
 
 export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
   theme: "clean-minimal",
@@ -78,12 +85,12 @@ export class UnsupportedSettingsVersionError extends Error {
 }
 
 /**
- * Cria uma nova instância das configurações padrão da v1.
+ * Cria uma nova instância das configurações padrão.
  */
 export function createDefaultUserSettings(): UserSettings {
   return {
     version: SETTINGS_SCHEMA_VERSION,
-    views: normalizeViewsSettings(undefined),
+    features: { ...DEFAULT_FEATURES_SETTINGS },
     shortcuts: createDefaultShortcuts(),
     shortcutGroups: [],
     appearance: { ...DEFAULT_APPEARANCE_SETTINGS },
@@ -111,6 +118,19 @@ function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
     density: isOneOf(raw.density, DENSITIES)
       ? raw.density
       : DEFAULT_APPEARANCE_SETTINGS.density,
+  };
+}
+
+function normalizeFeaturesSettings(raw: unknown): FeaturesSettings {
+  if (!isRecord(raw)) {
+    return { ...DEFAULT_FEATURES_SETTINGS };
+  }
+
+  return {
+    clock:
+      typeof raw.clock === "boolean"
+        ? raw.clock
+        : DEFAULT_FEATURES_SETTINGS.clock,
   };
 }
 
@@ -153,7 +173,7 @@ export function parseUserSettings(raw: unknown): UserSettings {
 
   return {
     version: SETTINGS_SCHEMA_VERSION,
-    views: normalizeViewsSettings(migrated.views),
+    features: normalizeFeaturesSettings(migrated.features),
     shortcuts: normalizeShortcuts(migrated.shortcuts, validGroupIds),
     shortcutGroups,
     appearance: normalizeAppearanceSettings(migrated.appearance),
@@ -162,7 +182,7 @@ export function parseUserSettings(raw: unknown): UserSettings {
 
 /**
  * Valida e normaliza configurações brutas vindas do storage ou de importação,
- * aplicando fallback seguro para os padrões da v1 em caso de dados ausentes,
+ * aplicando fallback seguro para os padrões em caso de dados ausentes,
  * parciais, corrompidos ou com versão incompatível.
  */
 export function normalizeUserSettings(raw: unknown): UserSettings {
