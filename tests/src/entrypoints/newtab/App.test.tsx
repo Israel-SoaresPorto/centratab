@@ -1,16 +1,59 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { createDefaultUserSettings } from "@/app/settings/schema";
 import { App } from "@/entrypoints/newtab/App";
 import { SettingsProvider } from "@/features/settings/settings-context";
-import { saveSettings } from "@/platform/storage";
+import * as storage from "@/platform/storage";
 
 describe("App (tela Início da nova aba)", () => {
-  it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", () => {
-    render(<App />);
+  it("aguarda a hidratação do storage antes de renderizar os atalhos", async () => {
+    let resolveLoad!: (
+      value: ReturnType<typeof createDefaultUserSettings>,
+    ) => void;
+    const loadSpy = vi.spyOn(storage, "loadSettings").mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
 
-    const clock = screen.getByRole("region", { name: "Relógio e data" });
+    render(
+      <SettingsProvider>
+        <App />
+      </SettingsProvider>,
+    );
+
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+
+    resolveLoad({
+      ...createDefaultUserSettings(),
+      shortcuts: [
+        {
+          id: "saved-1",
+          title: "Salvo",
+          url: "https://example.com",
+          groupId: null,
+        },
+      ],
+    });
+
+    expect(
+      await screen.findByRole("link", { name: /Salvo/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+
+    loadSpy.mockRestore();
+  });
+
+  it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", async () => {
+    render(
+      <SettingsProvider>
+        <App />
+      </SettingsProvider>,
+    );
+
+    const clock = await screen.findByRole("region", { name: "Relógio e data" });
     const search = screen.getByRole("search", { name: "Pesquisa na web" });
     const shortcuts = screen.getAllByRole("link");
 
@@ -18,7 +61,6 @@ describe("App (tela Início da nova aba)", () => {
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
 
-    // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
     const firstShortcut = shortcuts[0];
     expect(firstShortcut).toBeDefined();
     if (!firstShortcut) {
@@ -35,7 +77,7 @@ describe("App (tela Início da nova aba)", () => {
   });
 
   it("carrega atalhos persistidos do storage via SettingsProvider", async () => {
-    await saveSettings({
+    await storage.saveSettings({
       ...createDefaultUserSettings(),
       shortcuts: [
         {
@@ -64,7 +106,7 @@ describe("App (tela Início da nova aba)", () => {
   });
 
   it("oculta o relógio quando features.clock está desativado no storage", async () => {
-    await saveSettings({
+    await storage.saveSettings({
       ...createDefaultUserSettings(),
       features: {
         clock: false,

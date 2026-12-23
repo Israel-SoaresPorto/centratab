@@ -5,7 +5,11 @@ import { useSettings } from "@/features/settings/settings-context";
 import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
 
 export function App() {
-  const { settings } = useSettings();
+  const { settings, isLoaded } = useSettings();
+
+  if (!isLoaded) {
+    return <div className="min-h-screen bg-background text-foreground" />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">

@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
 import {
+  DEFAULT_SHORTCUTS,
   normalizeShortcutGroups,
   normalizeShortcuts,
-  type Shortcut,
   type ShortcutGroup,
 } from "@/app/config/shortcuts";
 
@@ -11,7 +10,7 @@ describe("normalizeShortcuts", () => {
   it("normaliza os atalhos corretamente", () => {
     const validGroupIds = new Set(["group1"]);
 
-    const shortcuts: Shortcut[] = [
+    const shortcuts = [
       { id: "1", title: "Shortcut 1", url: "https://example.com/1" },
       {
         id: "2",
