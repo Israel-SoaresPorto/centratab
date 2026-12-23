@@ -2,14 +2,37 @@ import { type Browser, browser } from "wxt/browser";
 import {
   createDefaultUserSettings,
   normalizeUserSettings,
+  parseUserSettings,
   type UserSettings,
 } from "@/app/settings/schema";
 
 export const SETTINGS_STORAGE_KEY = "centratab:settings";
-export const BACKGROUND_IMAGE_STORAGE_KEY = "centratab:background-image";
 
 export type SettingsChangeListener = (settings: UserSettings) => void;
 export type SettingsUpdater = (current: UserSettings) => UserSettings;
+
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueWrite<T>(operation: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(operation, operation);
+  writeQueue = next.catch(() => {});
+  return next;
+}
+
+async function readSettingsForWrite(): Promise<UserSettings> {
+  const result = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
+  return parseUserSettings(result[SETTINGS_STORAGE_KEY]);
+}
+
+async function writeNormalizedSettings(
+  settings: UserSettings,
+): Promise<UserSettings> {
+  const normalized = normalizeUserSettings(settings);
+  await browser.storage.local.set({
+    [SETTINGS_STORAGE_KEY]: normalized,
+  });
+  return normalized;
+}
 
 /**
  * Carrega as configurações do usuário de `browser.storage.local`,
@@ -26,33 +49,34 @@ export async function loadSettings(): Promise<UserSettings> {
 
 /**
  * Normaliza e salva as configurações do usuário em `browser.storage.local`.
+ * As gravações são serializadas para evitar condições de corrida.
  */
-export async function saveSettings(
-  settings: UserSettings,
-): Promise<UserSettings> {
-  const normalized = normalizeUserSettings(settings);
-  await browser.storage.local.set({
-    [SETTINGS_STORAGE_KEY]: normalized,
-  });
-  return normalized;
+export function saveSettings(settings: UserSettings): Promise<UserSettings> {
+  return enqueueWrite(() => writeNormalizedSettings(settings));
 }
 
 /**
  * Carrega as configurações atuais, aplica a função de atualização e persiste o resultado.
+ * Operações concorrentes são serializadas e falhas de leitura ou versões incompatíveis
+ * abortam a escrita para evitar sobrescrever os dados do usuário.
  */
-export async function updateSettings(
+export function updateSettings(
   updater: SettingsUpdater,
 ): Promise<UserSettings> {
-  const current = await loadSettings();
-  const next = updater(current);
-  return saveSettings(next);
+  return enqueueWrite(async () => {
+    const current = await readSettingsForWrite();
+    const next = updater(current);
+    return writeNormalizedSettings(next);
+  });
 }
 
 /**
  * Restaura as configurações salvas para os padrões da v1.
  */
-export async function resetSettings(): Promise<UserSettings> {
-  return saveSettings(createDefaultUserSettings());
+export function resetSettings(): Promise<UserSettings> {
+  return enqueueWrite(() =>
+    writeNormalizedSettings(createDefaultUserSettings()),
+  );
 }
 
 /**
@@ -82,43 +106,4 @@ export function subscribeSettings(
   return () => {
     onChanged.removeListener(handleChange);
   };
-}
-
-/**
- * Carrega a imagem de fundo armazenada na chave dedicada de `browser.storage.local`.
- */
-export async function loadBackgroundImage(): Promise<string | null> {
-  try {
-    const result = await browser.storage.local.get(
-      BACKGROUND_IMAGE_STORAGE_KEY,
-    );
-    const value = result[BACKGROUND_IMAGE_STORAGE_KEY];
-    return typeof value === "string" && value.trim().length > 0 ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Salva (ou remove, se `null`/vazio) a imagem de fundo na chave dedicada de `browser.storage.local`.
- */
-export async function saveBackgroundImage(
-  dataUrl: string | null,
-): Promise<string | null> {
-  if (typeof dataUrl !== "string" || dataUrl.trim().length === 0) {
-    await clearBackgroundImage();
-    return null;
-  }
-
-  await browser.storage.local.set({
-    [BACKGROUND_IMAGE_STORAGE_KEY]: dataUrl,
-  });
-  return dataUrl;
-}
-
-/**
- * Remove a imagem de fundo armazenada em `browser.storage.local`.
- */
-export async function clearBackgroundImage(): Promise<void> {
-  await browser.storage.local.remove(BACKGROUND_IMAGE_STORAGE_KEY);
 }

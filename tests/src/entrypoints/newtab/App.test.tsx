@@ -1,16 +1,27 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { createDefaultUserSettings } from "@/app/settings/schema";
 import { App } from "@/entrypoints/newtab/App";
 import { SettingsProvider } from "@/features/settings/settings-context";
 import { saveSettings } from "@/platform/storage";
+import { PanelProvider } from "@/shared/components/expandable-panel/panel-context";
+
+function renderApp() {
+  render(
+    <SettingsProvider>
+      <PanelProvider>
+        <App />
+      </PanelProvider>
+    </SettingsProvider>,
+  );
+}
 
 describe("App (tela Início da nova aba)", () => {
-  it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", () => {
-    render(<App />);
+  it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", async () => {
+    renderApp();
 
-    const clock = screen.getByRole("region", { name: "Relógio e data" });
+    const clock = await screen.findByRole("region", { name: "Relógio e data" });
     const search = screen.getByRole("search", { name: "Pesquisa na web" });
     const shortcuts = screen.getAllByRole("link");
 
@@ -18,7 +29,6 @@ describe("App (tela Início da nova aba)", () => {
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
 
-    // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
     const firstShortcut = shortcuts[0];
     expect(firstShortcut).toBeDefined();
     if (!firstShortcut) {
@@ -47,11 +57,7 @@ describe("App (tela Início da nova aba)", () => {
       ],
     });
 
-    render(
-      <SettingsProvider>
-        <App />
-      </SettingsProvider>,
-    );
+    renderApp();
 
     await waitFor(() => {
       expect(screen.getAllByRole("link")).toHaveLength(1);
@@ -71,11 +77,7 @@ describe("App (tela Início da nova aba)", () => {
       },
     });
 
-    render(
-      <SettingsProvider>
-        <App />
-      </SettingsProvider>,
-    );
+    renderApp();
 
     await waitFor(() => {
       expect(

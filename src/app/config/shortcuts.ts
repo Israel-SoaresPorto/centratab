@@ -1,7 +1,6 @@
 import { normalizeNonEmptyString } from "@/shared/utils/normalizers";
 import { isRecord } from "@/shared/utils/types";
 import { parseSafeHttpUrl } from "@/shared/utils/url";
-import { DEFAULT_SHORTCUTS } from "./home";
 
 export interface ShortcutGroup {
   id: string;
@@ -12,20 +11,59 @@ export interface Shortcut {
   id: string;
   title: string;
   url: string;
-  groupId?: string | null;
+  groupId: string | null;
 }
+
+export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
+  {
+    id: "github",
+    title: "GitHub",
+    url: "https://github.com",
+    groupId: null,
+  },
+  {
+    id: "gmail",
+    title: "Gmail",
+    url: "https://mail.google.com",
+    groupId: null,
+  },
+  {
+    id: "google-calendar",
+    title: "Google Calendar",
+    url: "https://calendar.google.com",
+    groupId: null,
+  },
+  {
+    id: "youtube",
+    title: "YouTube",
+    url: "https://www.youtube.com",
+    groupId: null,
+  },
+  {
+    id: "notion",
+    title: "Notion",
+    url: "https://www.notion.so",
+    groupId: null,
+  },
+  {
+    id: "mdn",
+    title: "MDN Web Docs",
+    url: "https://developer.mozilla.org",
+    groupId: null,
+  },
+];
 
 export function createDefaultShortcuts(): Shortcut[] {
   return DEFAULT_SHORTCUTS.map((shortcut) => ({
     id: shortcut.id,
     title: shortcut.title,
     url: shortcut.url,
-    groupId: shortcut.groupId ?? null,
+    groupId: shortcut.groupId,
   }));
 }
 
 /**
- * Normaliza uma lista de atalhos fornecida.
+ * Normaliza uma lista de grupos de atalhos fornecida.
  */
 export function normalizeShortcutGroups(raw: unknown): ShortcutGroup[] {
   if (!Array.isArray(raw)) return [];
@@ -48,6 +86,9 @@ export function normalizeShortcutGroups(raw: unknown): ShortcutGroup[] {
 
 /**
  * Normaliza uma lista de atalhos fornecida.
+ * Uma lista vazia `[]` é preservada intencionalmente (usuário removeu todos os atalhos);
+ * já uma lista não vazia composta apenas por itens inválidos ou um valor que não seja
+ * array faz fallback para os atalhos padrão.
  */
 export function normalizeShortcuts(
   raw: unknown,

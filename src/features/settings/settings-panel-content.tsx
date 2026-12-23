@@ -1,4 +1,4 @@
-import { useCallback, useId } from "react";
+import { useCallback } from "react";
 import { useSettings } from "@/features/settings/settings-context";
 import { Switch } from "@/shared/components/ui/switch";
 
@@ -7,7 +7,6 @@ import { Switch } from "@/shared/components/ui/switch";
  */
 export function SettingsPanelContent() {
   const { settings, updateSettings } = useSettings();
-  const clockSwitchId = useId();
 
   const handleToggleClock = useCallback(
     (checked: boolean) => {
@@ -36,18 +35,24 @@ export function SettingsPanelContent() {
         </h3>
 
         <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-background/50 px-3 py-2.5">
-          <label
-            htmlFor={clockSwitchId}
-            className="flex cursor-pointer flex-col gap-0.5"
-          >
-            <span className="text-sm font-medium text-foreground">Relógio</span>
-            <span className="text-xs text-muted-foreground">
+          <div className="flex flex-col gap-0.5">
+            <label
+              htmlFor="settings-clock-switch"
+              className="cursor-pointer text-sm font-medium text-foreground"
+            >
+              Relógio
+            </label>
+            <p
+              id="settings-clock-description"
+              className="text-xs text-muted-foreground"
+            >
               Exibe a hora e a data na tela inicial.
-            </span>
-          </label>
+            </p>
+          </div>
 
           <Switch
-            id={clockSwitchId}
+            id="settings-clock-switch"
+            aria-describedby="settings-clock-description"
             checked={settings.features.clock}
             onCheckedChange={handleToggleClock}
           />
