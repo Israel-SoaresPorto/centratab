@@ -10,7 +10,6 @@ import {
 } from "react";
 import {
   createDefaultUserSettings,
-  DEFAULT_USER_SETTINGS,
   normalizeUserSettings,
   type UserSettings,
 } from "@/app/settings/schema";
@@ -33,21 +32,13 @@ export interface SettingsProviderProps {
   children: ReactNode;
 }
 
-const DEFAULT_SETTINGS_CONTEXT: SettingsContextValue = {
-  settings: DEFAULT_USER_SETTINGS,
-  isLoaded: true,
-  updateSettings: updateStoredSettings,
-  resetSettings: resetStoredSettings,
-};
-
-const SettingsContext = createContext<SettingsContextValue>(
-  DEFAULT_SETTINGS_CONTEXT,
-);
+const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 /**
  * Provedor de configurações persistidas em `browser.storage.local`.
- * Inicia com os padrões da v1 para evitar tela vazia, hidrata de forma assíncrona
- * no mount e sincroniza alterações externas entre abas via `subscribeSettings`.
+ * Hidrata de forma assíncrona no mount, aplica atualizações otimistas com rollback
+ * em caso de falha de persistência e sincroniza alterações externas entre abas
+ * via `subscribeSettings`.
  */
 export function SettingsProvider({ children }: SettingsProviderProps) {
   const [settings, setSettings] = useState<UserSettings>(() =>
@@ -55,8 +46,11 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
   );
   const [isLoaded, setIsLoaded] = useState(false);
   const hasLocalMutationRef = useRef(false);
+  const pendingWritesRef = useRef(0);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     let cancelled = false;
 
     void loadSettings().then((loaded) => {
@@ -68,35 +62,73 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
     });
 
     const unsubscribe = subscribeSettings((nextSettings) => {
-      if (cancelled) return;
+      if (cancelled || pendingWritesRef.current > 0) return;
       setSettings(nextSettings);
       setIsLoaded(true);
     });
 
     return () => {
+      isMountedRef.current = false;
       cancelled = true;
       unsubscribe();
     };
   }, []);
 
-  const updateSettings = useCallback(async (updater: SettingsUpdater) => {
-    hasLocalMutationRef.current = true;
-    setSettings((current) => normalizeUserSettings(updater(current)));
-
-    const saved = await updateStoredSettings(updater);
-    setSettings(saved);
-    return saved;
+  const syncFromStorageOnError = useCallback(async () => {
+    const persisted = await loadSettings();
+    if (isMountedRef.current && pendingWritesRef.current === 0) {
+      setSettings(persisted);
+    }
   }, []);
+
+  const updateSettings = useCallback(
+    async (updater: SettingsUpdater) => {
+      hasLocalMutationRef.current = true;
+      pendingWritesRef.current += 1;
+      setSettings((current) => normalizeUserSettings(updater(current)));
+
+      try {
+        const saved = await updateStoredSettings(updater);
+        pendingWritesRef.current -= 1;
+
+        if (isMountedRef.current && pendingWritesRef.current === 0) {
+          setSettings(saved);
+        }
+
+        return saved;
+      } catch (error) {
+        pendingWritesRef.current -= 1;
+        if (pendingWritesRef.current === 0) {
+          await syncFromStorageOnError();
+        }
+        throw error;
+      }
+    },
+    [syncFromStorageOnError],
+  );
 
   const resetSettings = useCallback(async () => {
     hasLocalMutationRef.current = true;
-    const defaults = createDefaultUserSettings();
-    setSettings(defaults);
+    pendingWritesRef.current += 1;
+    setSettings(createDefaultUserSettings());
 
-    const saved = await resetStoredSettings();
-    setSettings(saved);
-    return saved;
-  }, []);
+    try {
+      const saved = await resetStoredSettings();
+      pendingWritesRef.current -= 1;
+
+      if (isMountedRef.current && pendingWritesRef.current === 0) {
+        setSettings(saved);
+      }
+
+      return saved;
+    } catch (error) {
+      pendingWritesRef.current -= 1;
+      if (pendingWritesRef.current === 0) {
+        await syncFromStorageOnError();
+      }
+      throw error;
+    }
+  }, [syncFromStorageOnError]);
 
   const value = useMemo<SettingsContextValue>(
     () => ({
@@ -116,5 +148,11 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
 }
 
 export function useSettings(): SettingsContextValue {
-  return useContext(SettingsContext);
+  const context = useContext(SettingsContext);
+  if (!context) {
+    throw new Error(
+      "useSettings deve ser utilizado dentro de SettingsProvider.",
+    );
+  }
+  return context;
 }

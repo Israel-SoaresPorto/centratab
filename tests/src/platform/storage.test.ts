@@ -1,14 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { browser } from "wxt/browser";
-import { createDefaultUserSettings } from "@/app/settings/schema";
 import {
-  BACKGROUND_IMAGE_STORAGE_KEY,
-  clearBackgroundImage,
-  loadBackgroundImage,
+  createDefaultUserSettings,
+  UnsupportedSettingsVersionError,
+} from "@/app/settings/schema";
+import {
   loadSettings,
   resetSettings,
   SETTINGS_STORAGE_KEY,
-  saveBackgroundImage,
   saveSettings,
   subscribeSettings,
   updateSettings,
@@ -59,7 +58,7 @@ describe("platform/storage", () => {
     expect(rawStored[SETTINGS_STORAGE_KEY]).toBe("dado-corrompido");
   });
 
-  it("aplica fallback seguro se browser.storage.local.get falhar", async () => {
+  it("aplica fallback seguro se browser.storage.local.get falhar na leitura", async () => {
     const getSpy = vi
       .spyOn(browser.storage.local, "get")
       .mockRejectedValueOnce(new Error("Storage indisponível"));
@@ -68,6 +67,89 @@ describe("platform/storage", () => {
 
     expect(loaded).toEqual(createDefaultUserSettings());
     getSpy.mockRestore();
+  });
+
+  it("aborta updateSettings e não sobrescreve dados se a leitura falhar", async () => {
+    const original = {
+      ...createDefaultUserSettings(),
+      appearance: {
+        ...createDefaultUserSettings().appearance,
+        theme: "nord" as const,
+      },
+    };
+    await saveSettings(original);
+
+    const getSpy = vi
+      .spyOn(browser.storage.local, "get")
+      .mockRejectedValueOnce(new Error("Falha transitória"));
+    const setSpy = vi.spyOn(browser.storage.local, "set");
+
+    await expect(
+      updateSettings((current) => ({
+        ...current,
+        appearance: {
+          ...current.appearance,
+          theme: "dracula",
+        },
+      })),
+    ).rejects.toThrow("Falha transitória");
+
+    expect(setSpy).not.toHaveBeenCalled();
+    getSpy.mockRestore();
+    setSpy.mockRestore();
+
+    expect((await loadSettings()).appearance.theme).toBe("nord");
+  });
+
+  it("não sobrescreve configurações de uma versão futura ou desconhecida durante updateSettings", async () => {
+    const futurePayload = {
+      version: 2,
+      appearance: { theme: "future-theme" },
+    };
+    await browser.storage.local.set({
+      [SETTINGS_STORAGE_KEY]: futurePayload,
+    });
+
+    await expect(
+      updateSettings((current) => ({
+        ...current,
+        appearance: {
+          ...current.appearance,
+          theme: "dracula",
+        },
+      })),
+    ).rejects.toThrow(UnsupportedSettingsVersionError);
+
+    const rawStored = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
+    expect(rawStored[SETTINGS_STORAGE_KEY]).toEqual(futurePayload);
+  });
+
+  it("serializa atualizações concorrentes sem perder alterações", async () => {
+    await Promise.all([
+      updateSettings((current) => ({
+        ...current,
+        appearance: {
+          ...current.appearance,
+          theme: "dracula",
+        },
+      })),
+      updateSettings((current) => ({
+        ...current,
+        appearance: {
+          ...current.appearance,
+          density: "compact",
+        },
+      })),
+      updateSettings((current) => ({
+        ...current,
+        shortcuts: [],
+      })),
+    ]);
+
+    const finalSettings = await loadSettings();
+    expect(finalSettings.appearance.theme).toBe("dracula");
+    expect(finalSettings.appearance.density).toBe("compact");
+    expect(finalSettings.shortcuts).toEqual([]);
   });
 
   it("atualiza e reseta configurações corretamente", async () => {
@@ -86,11 +168,11 @@ describe("platform/storage", () => {
     expect(await loadSettings()).toEqual(createDefaultUserSettings());
   });
 
-  it("notifica listeners quando settings mudam em storage.local e ignora outras chaves/áreas", async () => {
+  it("notifica listeners quando settings mudam em storage.local e ignora outras chaves", async () => {
     const listener = vi.fn();
     const unsubscribe = subscribeSettings(listener);
 
-    await saveBackgroundImage("data:image/png;base64,AAA");
+    await browser.storage.local.set({ "centratab:other": "valor" });
     expect(listener).not.toHaveBeenCalled();
 
     await updateSettings((current) => ({
@@ -115,27 +197,5 @@ describe("platform/storage", () => {
     }));
 
     expect(listener).toHaveBeenCalledTimes(1);
-  });
-
-  it("gerencia backgroundImage em uma chave separada sem interferir nas settings", async () => {
-    expect(await loadBackgroundImage()).toBeNull();
-
-    const dataUrl = "data:image/webp;base64,UklGRh4AAABXRUJQVlA4";
-    await saveBackgroundImage(dataUrl);
-
-    expect(await loadBackgroundImage()).toBe(dataUrl);
-    const raw = await browser.storage.local.get([
-      SETTINGS_STORAGE_KEY,
-      BACKGROUND_IMAGE_STORAGE_KEY,
-    ]);
-    expect(raw[SETTINGS_STORAGE_KEY]).toBeUndefined();
-    expect(raw[BACKGROUND_IMAGE_STORAGE_KEY]).toBe(dataUrl);
-
-    await clearBackgroundImage();
-    expect(await loadBackgroundImage()).toBeNull();
-
-    await saveBackgroundImage(dataUrl);
-    expect(await saveBackgroundImage(null)).toBeNull();
-    expect(await loadBackgroundImage()).toBeNull();
   });
 });

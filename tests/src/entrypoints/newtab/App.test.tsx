@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { DEFAULT_SHORTCUTS } from "@/app/config/home";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { createDefaultUserSettings } from "@/app/settings/schema";
 import { App } from "@/entrypoints/newtab/App";
 import { SettingsProvider } from "@/features/settings/settings-context";
@@ -15,7 +15,7 @@ describe("App (tela Início da nova aba)", () => {
       </PanelProvider>,
     );
 
-    const clock = screen.getByRole("region", { name: "Relógio e data" });
+    const clock = await screen.findByRole("region", { name: "Relógio e data" });
     const search = screen.getByRole("search", { name: "Pesquisa na web" });
     const shortcuts = screen.getAllByRole("link");
 
@@ -23,7 +23,6 @@ describe("App (tela Início da nova aba)", () => {
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
 
-    // Garante ordem no DOM: Relógio -> Barra de pesquisa -> Atalhos
     const firstShortcut = shortcuts[0];
     expect(firstShortcut).toBeDefined();
     if (!firstShortcut) {
@@ -40,7 +39,7 @@ describe("App (tela Início da nova aba)", () => {
   });
 
   it("carrega atalhos persistidos do storage via SettingsProvider", async () => {
-    await saveSettings({
+    await storage.saveSettings({
       ...createDefaultUserSettings(),
       shortcuts: [
         {
@@ -71,7 +70,7 @@ describe("App (tela Início da nova aba)", () => {
   });
 
   it("oculta o relógio quando features.clock está desativado no storage", async () => {
-    await saveSettings({
+    await storage.saveSettings({
       ...createDefaultUserSettings(),
       features: {
         clock: false,

@@ -7,7 +7,11 @@ import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 
 export function App() {
-  const { settings } = useSettings();
+  const { settings, isLoaded } = useSettings();
+
+  if (!isLoaded) {
+    return <div className="min-h-screen bg-background text-foreground" />;
+  }
 
   return (
     <TooltipProvider>

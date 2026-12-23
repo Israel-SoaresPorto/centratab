@@ -1,5 +1,5 @@
 /**
- * Veirifica se o valor fornecido é um registro (um objeto com chaves de string e valores desconhecidos).
+ * Verifica se o valor fornecido é um registro (um objeto com chaves de string e valores desconhecidos).
  */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
