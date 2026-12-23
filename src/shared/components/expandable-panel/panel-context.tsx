@@ -19,15 +19,7 @@ export interface PanelProviderProps {
   children: ReactNode;
 }
 
-const DEFAULT_PANEL_CONTEXT: PanelContextValue = {
-  activePanelId: null,
-  isAnyPanelOpen: false,
-  isPanelOpen: () => false,
-  openPanel: () => {},
-  closePanel: () => {},
-};
-
-const PanelContext = createContext<PanelContextValue>(DEFAULT_PANEL_CONTEXT);
+const PanelContext = createContext<PanelContextValue | null>(null);
 
 /**
  * Gerencia os painéis expansíveis da tela Início, garantindo que apenas um
@@ -71,5 +63,9 @@ export function PanelProvider({ children }: PanelProviderProps) {
 }
 
 export function usePanels(): PanelContextValue {
-  return useContext(PanelContext);
+  const context = useContext(PanelContext);
+  if (!context) {
+    throw new Error("usePanels deve ser usado dentro de um PanelProvider.");
+  }
+  return context;
 }

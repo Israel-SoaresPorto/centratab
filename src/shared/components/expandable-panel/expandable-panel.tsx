@@ -21,7 +21,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/shared/components/ui/sheet";
-import { cn } from "@/shared/utils/cn";
 
 export type ExpandablePanelVariant = "dialog" | "sheet";
 export type ExpandablePanelSide = "top" | "right" | "bottom" | "left";
@@ -42,7 +41,7 @@ function DefaultPanelFallback() {
   return (
     <div
       role="status"
-      className="py-6 text-center text-sm text-muted-foreground"
+      className="flex min-h-24 items-center justify-center py-6 text-center text-sm text-muted-foreground"
     >
       Carregando...
     </div>
@@ -79,17 +78,17 @@ export function ExpandablePanel({
     [id, openPanel, closePanel],
   );
 
-  const body = open ? (
+  const body = (
     <Suspense fallback={fallback ?? <DefaultPanelFallback />}>
       {children}
     </Suspense>
-  ) : null;
+  );
 
   if (variant === "sheet") {
     return (
       <Sheet open={open} onOpenChange={handleOpenChange}>
         {trigger ? <SheetTrigger render={trigger} /> : null}
-        <SheetContent side={side} className={cn(contentClassName)}>
+        <SheetContent side={side} className={contentClassName}>
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             {description ? (
@@ -105,7 +104,7 @@ export function ExpandablePanel({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger ? <DialogTrigger render={trigger} /> : null}
-      <DialogContent className={cn(contentClassName)}>
+      <DialogContent className={contentClassName}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (

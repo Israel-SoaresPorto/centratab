@@ -5,10 +5,15 @@ import { createDefaultUserSettings } from "@/app/settings/schema";
 import { App } from "@/entrypoints/newtab/App";
 import { SettingsProvider } from "@/features/settings/settings-context";
 import { saveSettings } from "@/platform/storage";
+import { PanelProvider } from "@/shared/components/expandable-panel/panel-context";
 
 describe("App (tela Início da nova aba)", () => {
   it("renderiza relógio, barra de pesquisa e grade de atalhos na ordem esperada", () => {
-    render(<App />);
+    render(
+      <PanelProvider>
+        <App />
+      </PanelProvider>,
+    );
 
     const clock = screen.getByRole("region", { name: "Relógio e data" });
     const search = screen.getByRole("search", { name: "Pesquisa na web" });
@@ -49,7 +54,9 @@ describe("App (tela Início da nova aba)", () => {
 
     render(
       <SettingsProvider>
-        <App />
+        <PanelProvider>
+          <App />
+        </PanelProvider>
       </SettingsProvider>,
     );
 
@@ -73,7 +80,9 @@ describe("App (tela Início da nova aba)", () => {
 
     render(
       <SettingsProvider>
-        <App />
+        <PanelProvider>
+          <App />
+        </PanelProvider>
       </SettingsProvider>,
     );
 

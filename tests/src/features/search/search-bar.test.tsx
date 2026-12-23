@@ -3,12 +3,32 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SearchBar } from "@/features/search/search-bar";
 import { executeSearch } from "@/platform/search";
+import {
+  PanelProvider,
+  usePanels,
+} from "@/shared/components/expandable-panel/panel-context";
 
 vi.mock("@/platform/search", () => ({
   executeSearch: vi.fn().mockResolvedValue(true),
 }));
 
 const executeSearchMock = vi.mocked(executeSearch);
+
+function PanelControlHarness() {
+  const { openPanel, closePanel } = usePanels();
+
+  return (
+    <div>
+      <button type="button" onClick={() => openPanel("settings")}>
+        Abrir painel
+      </button>
+      <button type="button" onClick={() => closePanel("settings")}>
+        Fechar painel
+      </button>
+      <SearchBar />
+    </div>
+  );
+}
 
 describe("features/search/SearchBar", () => {
   afterEach(() => {
@@ -17,7 +37,11 @@ describe("features/search/SearchBar", () => {
 
   it("inicia sempre no Padrão do navegador, mesmo ao abrir novamente (nova aba)", async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<SearchBar />);
+    const { unmount } = render(
+      <PanelProvider>
+        <SearchBar />
+      </PanelProvider>,
+    );
 
     const trigger = screen.getByRole("combobox", {
       name: "Provedor de pesquisa: Padrão do navegador",
@@ -32,7 +56,11 @@ describe("features/search/SearchBar", () => {
     ).toBeInTheDocument();
 
     unmount();
-    render(<SearchBar />);
+    render(
+      <PanelProvider>
+        <SearchBar />
+      </PanelProvider>,
+    );
 
     expect(
       screen.getByRole("combobox", {
@@ -43,7 +71,11 @@ describe("features/search/SearchBar", () => {
 
   it("executa busca na aba atual com Enter e em nova aba com Ctrl/Cmd + Enter", async () => {
     const user = userEvent.setup();
-    render(<SearchBar />);
+    render(
+      <PanelProvider>
+        <SearchBar />
+      </PanelProvider>,
+    );
 
     const input = screen.getByRole("searchbox");
     await user.type(input, "centratab{Enter}");
@@ -74,7 +106,11 @@ describe("features/search/SearchBar", () => {
 
   it("alterna o provedor com Alt + ↓ e Alt + ↑ e limpa o campo com Esc", async () => {
     const user = userEvent.setup();
-    render(<SearchBar />);
+    render(
+      <PanelProvider>
+        <SearchBar />
+      </PanelProvider>,
+    );
 
     const input = screen.getByRole("searchbox");
     await user.type(input, "wxt");
@@ -98,10 +134,12 @@ describe("features/search/SearchBar", () => {
   it("foca o input com o atalho global '/' e não intercepta quando já está em um campo editável", async () => {
     const user = userEvent.setup();
     render(
-      <div>
-        <input aria-label="Campo externo" />
-        <SearchBar />
-      </div>,
+      <PanelProvider>
+        <div>
+          <input aria-label="Campo externo" />
+          <SearchBar />
+        </div>
+      </PanelProvider>,
     );
 
     const searchInput = screen.getByRole("searchbox");
@@ -119,9 +157,34 @@ describe("features/search/SearchBar", () => {
     expect(externalInput).toHaveValue("/");
   });
 
+  it("não foca o input com o atalho global '/' quando há um painel aberto", async () => {
+    const user = userEvent.setup();
+    render(
+      <PanelProvider>
+        <PanelControlHarness />
+      </PanelProvider>,
+    );
+
+    const searchInput = screen.getByRole("searchbox");
+    const openButton = screen.getByRole("button", { name: "Abrir painel" });
+    const closeButton = screen.getByRole("button", { name: "Fechar painel" });
+
+    await user.click(openButton);
+    await user.keyboard("/");
+    expect(searchInput).not.toHaveFocus();
+
+    await user.click(closeButton);
+    await user.keyboard("/");
+    expect(searchInput).toHaveFocus();
+  });
+
   it("renderiza os ícones dos provedores 100% offline via SVG (sem tags img)", async () => {
     const user = userEvent.setup();
-    render(<SearchBar />);
+    render(
+      <PanelProvider>
+        <SearchBar />
+      </PanelProvider>,
+    );
 
     const trigger = screen.getByRole("combobox", {
       name: "Provedor de pesquisa: Padrão do navegador",
