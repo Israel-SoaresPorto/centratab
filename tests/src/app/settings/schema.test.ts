@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SHORTCUTS } from "@/app/config/home";
-import { ENABLED_VIEWS } from "@/app/config/views";
 import {
   createDefaultUserSettings,
   DEFAULT_APPEARANCE_SETTINGS,
+  DEFAULT_FEATURES_SETTINGS,
   normalizeUserSettings,
   SETTINGS_SCHEMA_VERSION,
 } from "@/app/settings/schema";
@@ -37,15 +37,15 @@ describe("settings schema", () => {
     ).toEqual(expected);
   });
 
-  it("cria cópias independentes dos padrões da v1", () => {
+  it("cria cópias independentes dos padrões", () => {
     const first = createDefaultUserSettings();
     const second = createDefaultUserSettings();
 
-    first.views.enabled.pop();
+    first.features.clock = false;
     first.shortcuts.pop();
     first.appearance.theme = "dracula";
 
-    expect(second.views.enabled).toEqual([...ENABLED_VIEWS]);
+    expect(second.features).toEqual(DEFAULT_FEATURES_SETTINGS);
     expect(second.shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
     expect(second.appearance).toEqual(DEFAULT_APPEARANCE_SETTINGS);
   });
@@ -53,9 +53,8 @@ describe("settings schema", () => {
   it("preserva configurações válidas completas incluindo grupos de atalhos", () => {
     const normalized = normalizeUserSettings({
       version: SETTINGS_SCHEMA_VERSION,
-      views: {
-        enabled: ["home"],
-        lastActiveId: "home",
+      features: {
+        clock: false,
       },
       shortcutGroups: [
         { id: "dev", title: "Desenvolvimento" },
@@ -86,9 +85,8 @@ describe("settings schema", () => {
 
     expect(normalized).toEqual({
       version: 1,
-      views: {
-        enabled: ["home"],
-        lastActiveId: "home",
+      features: {
+        clock: false,
       },
       shortcutGroups: [
         { id: "dev", title: "Desenvolvimento" },
@@ -127,10 +125,7 @@ describe("settings schema", () => {
       },
     });
 
-    expect(normalized.views).toEqual({
-      enabled: ["home"],
-      lastActiveId: "home",
-    });
+    expect(normalized.features).toEqual(DEFAULT_FEATURES_SETTINGS);
     expect(normalized.shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
     expect(normalized.shortcutGroups).toEqual([]);
     expect(normalized.appearance).toEqual({
@@ -139,44 +134,36 @@ describe("settings schema", () => {
     });
   });
 
-  it("sanitiza views inválidas, duplicadas e respeita lista intencionalmente vazia", () => {
+  it("normaliza features com fallback seguro quando valores são inválidos", () => {
     expect(
       normalizeUserSettings({
         version: 1,
-        views: {
-          enabled: ["home", "inexistente", "home"],
-          lastActiveId: "inexistente",
+        features: {
+          clock: "nao-booleano",
         },
-      }).views,
+      }).features,
     ).toEqual({
-      enabled: ["home"],
-      lastActiveId: "home",
+      clock: true,
     });
 
     expect(
       normalizeUserSettings({
         version: 1,
-        views: {
-          enabled: ["desconhecida"],
-          lastActiveId: "desconhecida",
-        },
-      }).views,
+        features: null,
+      }).features,
     ).toEqual({
-      enabled: ["home"],
-      lastActiveId: "home",
+      clock: true,
     });
 
     expect(
       normalizeUserSettings({
         version: 1,
-        views: {
-          enabled: [],
-          lastActiveId: "home",
+        features: {
+          clock: false,
         },
-      }).views,
+      }).features,
     ).toEqual({
-      enabled: [],
-      lastActiveId: null,
+      clock: false,
     });
   });
 

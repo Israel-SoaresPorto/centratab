@@ -2,7 +2,10 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { createDefaultUserSettings } from "@/app/settings/schema";
-import { SettingsProvider, useSettings } from "@/app/settings/settings-context";
+import {
+  SettingsProvider,
+  useSettings,
+} from "@/features/settings/settings-context";
 import { loadSettings, saveSettings } from "@/platform/storage";
 
 function SettingsConsumer() {

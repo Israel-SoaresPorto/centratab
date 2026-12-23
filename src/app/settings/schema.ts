@@ -5,12 +5,6 @@ import {
   type Shortcut,
   type ShortcutGroup,
 } from "@/app/config/shortcuts";
-import {
-  ENABLED_VIEWS,
-  normalizeViewsSettings,
-  type ViewsSettings,
-} from "@/app/config/views";
-import type { ViewId } from "@/app/types";
 import { isOneOf, isRecord } from "@/shared/utils/types";
 
 export const SETTINGS_SCHEMA_VERSION = 1 as const;
@@ -50,13 +44,21 @@ export interface AppearanceSettings {
   density: Density;
 }
 
+export interface FeaturesSettings {
+  clock: boolean;
+}
+
 export interface UserSettings {
   version: typeof SETTINGS_SCHEMA_VERSION;
-  views: ViewsSettings;
+  features: FeaturesSettings;
   shortcuts: Shortcut[];
   shortcutGroups: ShortcutGroup[];
   appearance: AppearanceSettings;
 }
+
+export const DEFAULT_FEATURES_SETTINGS: Readonly<FeaturesSettings> = {
+  clock: true,
+};
 
 export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
   theme: "clean-minimal",
@@ -67,17 +69,12 @@ export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
 };
 
 /**
- * Cria uma nova instância das configurações padrão da v1.
+ * Cria uma nova instância das configurações padrão.
  */
 export function createDefaultUserSettings(): UserSettings {
-  const enabledViews: ViewId[] = [...ENABLED_VIEWS];
-
   return {
     version: SETTINGS_SCHEMA_VERSION,
-    views: {
-      enabled: enabledViews,
-      lastActiveId: enabledViews[0] ?? null,
-    },
+    features: { ...DEFAULT_FEATURES_SETTINGS },
     shortcuts: createDefaultShortcuts(),
     shortcutGroups: [],
     appearance: { ...DEFAULT_APPEARANCE_SETTINGS },
@@ -111,9 +108,22 @@ function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
   };
 }
 
+function normalizeFeaturesSettings(raw: unknown): FeaturesSettings {
+  if (!isRecord(raw)) {
+    return { ...DEFAULT_FEATURES_SETTINGS };
+  }
+
+  return {
+    clock:
+      typeof raw.clock === "boolean"
+        ? raw.clock
+        : DEFAULT_FEATURES_SETTINGS.clock,
+  };
+}
+
 /**
  * Valida e normaliza configurações brutas vindas do storage ou de importação,
- * aplicando fallback seguro para os padrões da v1 em caso de dados ausentes,
+ * aplicando fallback seguro para os padrões em caso de dados ausentes,
  * parciais, corrompidos ou com versão incompatível.
  */
 export function normalizeUserSettings(raw: unknown): UserSettings {
@@ -130,7 +140,7 @@ export function normalizeUserSettings(raw: unknown): UserSettings {
 
   return {
     version: SETTINGS_SCHEMA_VERSION,
-    views: normalizeViewsSettings(raw.views),
+    features: normalizeFeaturesSettings(raw.features),
     shortcuts: normalizeShortcuts(raw.shortcuts, validGroupIds),
     shortcutGroups,
     appearance: normalizeAppearanceSettings(raw.appearance),
