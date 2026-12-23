@@ -1,11 +1,22 @@
 import path from "node:path";
-import { test as base, chromium, type BrowserContext, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  test as base,
+  chromium,
+  type Page,
+} from "@playwright/test";
+import { SearchBarPage } from "./pages/search-bar.page";
+import { SettingsPanelPage } from "./pages/settings-panel.page";
 
-export const test = base.extend<{
+export interface NewTabContext {
   context: BrowserContext;
   extensionId: string;
   newtabPage: Page;
-}>({
+  settingsPanel: SettingsPanelPage;
+  searchBar: SearchBarPage;
+}
+
+export const test = base.extend<NewTabContext>({
   context: async ({}, use) => {
     const extensionPath = path.resolve(".output/chrome-mv3");
     const context = await chromium.launchPersistentContext("", {
@@ -40,6 +51,16 @@ export const test = base.extend<{
     // origin será "chrome-extension://<id>"
     const extensionId = new URL(origin).host;
     await use(extensionId);
+  },
+
+  settingsPanel: async ({ newtabPage }, use) => {
+    const settingsPanel = new SettingsPanelPage(newtabPage);
+    await use(settingsPanel);
+  },
+
+  searchBar: async ({ newtabPage }, use) => {
+    const searchBar = new SearchBarPage(newtabPage);
+    await use(searchBar);
   },
 });
 
