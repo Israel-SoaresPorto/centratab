@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import "@/styles/theme.css";
 import "@/styles/base.css";
 import { SettingsProvider } from "@/features/settings/settings-context.tsx";
+import { PanelProvider } from "@/shared/components/expandable-panel/panel-context";
 import App from "./App.tsx";
 
 const rootElement = document.getElementById("root");
@@ -15,7 +16,9 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <SettingsProvider>
-      <App />
+      <PanelProvider>
+        <App />
+      </PanelProvider>
     </SettingsProvider>
   </React.StrictMode>,
 );
