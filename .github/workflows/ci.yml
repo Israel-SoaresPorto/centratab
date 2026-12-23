@@ -47,3 +47,8 @@ jobs:
 
       - name: Gerar build (Chrome)
         run: pnpm build
+
+  e2e:
+    name: Testes E2E
+    needs: validate
+    uses: ./.github/workflows/e2e.yml
