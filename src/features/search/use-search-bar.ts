@@ -15,6 +15,7 @@ import {
   type SearchProviderId,
 } from "@/app/config/search";
 import { executeSearch, type SearchDisposition } from "@/platform/search";
+import { usePanels } from "@/shared/components/expandable-panel/panel-context";
 
 export interface UseSearchBarReturn {
   query: string;
@@ -52,6 +53,7 @@ export function useSearchBar(): UseSearchBarReturn {
   );
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { isAnyPanelOpen } = usePanels();
 
   const provider = getSearchProviderById(providerId);
 
@@ -135,6 +137,10 @@ export function useSearchBar(): UseSearchBarReturn {
   );
 
   useEffect(() => {
+    if (isAnyPanelOpen) {
+      return;
+    }
+
     const handleGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
       if (
         event.key !== "/" ||
@@ -154,7 +160,7 @@ export function useSearchBar(): UseSearchBarReturn {
     return () => {
       window.removeEventListener("keydown", handleGlobalKeyDown);
     };
-  }, [focusInput]);
+  }, [focusInput, isAnyPanelOpen]);
 
   return {
     query,
