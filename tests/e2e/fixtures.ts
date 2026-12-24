@@ -1,4 +1,5 @@
 import path from "node:path";
+import fs from "node:fs";
 import {
   type BrowserContext,
   test as base,
@@ -7,6 +8,11 @@ import {
 } from "@playwright/test";
 import { SearchBarPage } from "./pages/search-bar.page";
 import { SettingsPanelPage } from "./pages/settings-panel.page";
+
+const EXTENSION_PATH = path.resolve(
+  import.meta.dirname,
+  "../../.output/chrome-mv3",
+);
 
 export interface NewTabContext {
   context: BrowserContext;
@@ -17,22 +23,41 @@ export interface NewTabContext {
 }
 
 export const test = base.extend<NewTabContext>({
-  context: async ({}, use) => {
-    const extensionPath = path.resolve(".output/chrome-mv3");
+  context: async (
+    { headless, viewport, userAgent, deviceScaleFactor, colorScheme, locale },
+    use,
+  ) => {
+    const manifestPath = path.join(EXTENSION_PATH, "manifest.json");
+
+    if (!fs.existsSync(manifestPath)) {
+      throw new Error(
+        `Manifesto da extensão não encontrado em ${manifestPath}. Certifique-se de que a extensão foi construída antes de executar os testes E2E.`,
+      );
+    }
+
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
+      headless,
+      viewport,
+      userAgent,
+      deviceScaleFactor,
+      colorScheme,
+      locale,
       args: [
-        `--disable-extensions-except=${extensionPath}`,
-        `--load-extension=${extensionPath}`,
+        `--disable-extensions-except=${EXTENSION_PATH}`,
+        `--load-extension=${EXTENSION_PATH}`,
       ],
     });
 
-    await use(context);
-    await context.close();
+    try {
+      await use(context);
+    } finally {
+      await context.close();
+    }
   },
 
   newtabPage: async ({ context }, use) => {
-    const page = await context.newPage();
+    const page = await context.pages()[0] ?? (await context.newPage());
 
     // Opcional: falhar automaticamente se houver erro não tratado na página
     const errors: string[] = [];

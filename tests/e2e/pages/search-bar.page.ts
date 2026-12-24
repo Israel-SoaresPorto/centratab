@@ -18,34 +18,6 @@ export class SearchBarPage {
   }
 
   /**
-   * Foco no campo de pesquisa.
-   */
-  async focus(): Promise<void> {
-    await this.input.focus();
-  }
-
-  /**
-   * Foco no campo de pesquisa usando o atalho de teclado "/".
-   */
-  async focusWithShortcut(): Promise<void> {
-    await this.page.keyboard.press("/");
-  }
-
-  /**
-   * Pressiona Enter no campo de pesquisa.
-   */
-  async pressEnter(): Promise<void> {
-    await this.input.press("Enter");
-  }
-
-  /**
-   * Pressiona Ctrl+Enter no campo de pesquisa.
-   */
-  async pressCtrlEnter(): Promise<void> {
-    await this.input.press("Control+Enter");
-  }
-
-  /**
    * Altera o provedor de pesquisa para o especificado.
    */
   async changeProvider(providerName: string): Promise<void> {
@@ -85,10 +57,10 @@ export class SearchBarPage {
   /**
    * Realiza uma pesquisa em uma nova aba com a consulta especificada.
    */
-  async searchInNewTab(context: BrowserContext, query: string): Promise<Page> {
+  async searchInNewTab(query: string): Promise<Page> {
     await this.input.fill(query);
     const [newPage] = await Promise.all([
-      context.waitForEvent("page"),
+      this.page.context().waitForEvent("page"),
       this.input.press("Control+Enter"),
     ]);
     return newPage;
