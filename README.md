@@ -50,7 +50,8 @@ A ideia principal é separar **o que o usuário vê** (`entrypoints`, `features`
 | **Base UI / shadcn**         | Base de componentes acessíveis (como tooltips) adaptados ao visual do projeto.                             |
 | **Lucide React**             | Conjunto de ícones simples e leves para a interface.                                                       |
 | **Inter (Fontsource)**       | Fonte utilizada na interface, embutida localmente para funcionar offline.                                  |
-| **Vitest + Testing Library** | Testes automatizados para garantir que as funcionalidades continuam funcionando bem.                       |
+| **Vitest + Testing Library** | Testes unitários e de integração para garantir que as funcionalidades continuam funcionando bem.           |
+| **Playwright**               | Testes ponta a ponta (E2E) com a extensão real carregada no Chromium.                                      |
 
 ## Como rodar o projeto
 
@@ -101,7 +102,12 @@ Para carregar a extensão manualmente no Chrome:
 
 ### Comandos úteis
 
-| Comando        | O que faz                                              |
-| -------------- | ------------------------------------------------------ |
-| `pnpm test`    | Executa os testes automatizados.                       |
-| `pnpm compile` | Verifica erros de tipagem sem gerar arquivos de build. |
+| Comando            | O que faz                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm test`        | Executa os testes unitários e de integração (Vitest).                                |
+| `pnpm test:e2e`    | Executa os testes ponta a ponta (Playwright) usando a build em `.output/chrome-mv3`. |
+| `pnpm test:e2e:ui` | Abre a interface interativa do Playwright para executar e depurar os testes E2E.     |
+| `pnpm compile`     | Verifica erros de tipagem sem gerar arquivos de build.                               |
+
+> [!NOTE]
+> Para rodar os testes E2E localmente, instale o Chromium do Playwright (`pnpm exec playwright install chromium`) e gere a build da extensão (`pnpm build`) antes de executar `pnpm test:e2e`.
