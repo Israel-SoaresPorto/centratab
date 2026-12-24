@@ -3,11 +3,11 @@ import { SearchBar } from "@/features/search/search-bar";
 import FeatureEnable from "@/features/settings/feature-enable";
 import { useSettings } from "@/features/settings/settings-context";
 import { SettingsPanel } from "@/features/settings/settings-panel";
-import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
+import { ShortcutsSection } from "@/features/shortcuts/shortcuts-section";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 
 export function App() {
-  const { settings, isLoaded } = useSettings();
+  const { isLoaded } = useSettings();
 
   if (!isLoaded) {
     return <div className="min-h-screen bg-background text-foreground" />;
@@ -25,7 +25,7 @@ export function App() {
             <Clock />
           </FeatureEnable>
           <SearchBar />
-          <ShortcutsGrid shortcuts={settings.shortcuts} />
+          <ShortcutsSection />
         </main>
       </div>
     </TooltipProvider>
