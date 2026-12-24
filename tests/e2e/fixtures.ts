@@ -1,5 +1,5 @@
-import path from "node:path";
 import fs from "node:fs";
+import path from "node:path";
 import {
   type BrowserContext,
   test as base,
@@ -57,11 +57,10 @@ export const test = base.extend<NewTabContext>({
   },
 
   newtabPage: async ({ context }, use) => {
-    const page = await context.pages()[0] ?? (await context.newPage());
+    const page = context.pages()[0] ?? (await context.newPage());
 
-    // Opcional: falhar automaticamente se houver erro não tratado na página
     const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
+    page.on("pageerror", (err) => errors.push(err.stack ?? err.message));
 
     await page.goto("chrome://newtab");
     await use(page);
@@ -73,6 +72,12 @@ export const test = base.extend<NewTabContext>({
 
   extensionId: async ({ newtabPage }, use) => {
     const origin = await newtabPage.evaluate(() => window.location.origin);
+
+    if (!origin.startsWith("chrome-extension://")) {
+      throw new Error(
+        `A página não está sendo servida a partir de uma extensão. origin atual: ${origin}.`,
+      );
+    }
     // origin será "chrome-extension://<id>"
     const extensionId = new URL(origin).host;
     await use(extensionId);

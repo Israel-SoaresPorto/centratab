@@ -1,4 +1,4 @@
-import type { BrowserContext, Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 export class SearchBarPage {
   readonly form: Locator;
@@ -18,13 +18,6 @@ export class SearchBarPage {
   }
 
   /**
-   * Altera o provedor de pesquisa para o especificado.
-   */
-  async changeProvider(providerName: string): Promise<void> {
-    await this.selectProvider(providerName);
-  }
-
-  /**
    * Seleciona o provedor de pesquisa especificado.
    */
   async selectProvider(providerName: string): Promise<void> {
@@ -37,13 +30,6 @@ export class SearchBarPage {
    */
   async fill(query: string): Promise<void> {
     await this.input.fill(query);
-  }
-
-  /**
-   * Limpa o campo de pesquisa.
-   */
-  async clear(): Promise<void> {
-    await this.clearButton.click();
   }
 
   /**
@@ -61,7 +47,7 @@ export class SearchBarPage {
     await this.input.fill(query);
     const [newPage] = await Promise.all([
       this.page.context().waitForEvent("page"),
-      this.input.press("Control+Enter"),
+      this.input.press("ControlOrMeta+Enter"),
     ]);
     return newPage;
   }

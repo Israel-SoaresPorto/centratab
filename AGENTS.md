@@ -11,7 +11,7 @@ O **CentraTab** é uma extensão de navegador de nova aba minimalista, rápida e
 - **Framework de extensão:** `wxt` + `@wxt-dev/module-react`
 - **UI:** React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Base UI (`@base-ui/react`), shadcn (`style: "base-nova"`), `lucide-react`, `class-variance-authority`
 - **Tipografia:** `@fontsource-variable/inter` (embutida localmente para uso offline)
-- **Testes:** Vitest 5 (`WxtVitest`), Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), `jsdom`
+- **Testes:** Vitest 5 (`WxtVitest`), Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), `jsdom` (unitários e integração); Playwright (`@playwright/test`) para testes E2E
 - **Lint e formatação:** Biome (`@biomejs/biome`, configurado em `biome.json`)
 - **Gerenciador de pacotes:** `pnpm` (CI usa `pnpm@10` e Node.js `22`)
 
@@ -42,7 +42,10 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 - Corrigir lint e formatação automaticamente: `pnpm check:fix` (`biome check --write .`)
 - Executar apenas lint: `pnpm lint` (`biome lint .`)
 - Formatar arquivos: `pnpm format` (`biome format --write .`)
-- Executar testes: `pnpm test` (`vitest run`)
+- Executar testes unitários e de integração: `pnpm test` (`vitest run`)
+- Instalar Chromium do Playwright (primeira execução local): `pnpm exec playwright install chromium`
+- Executar testes E2E (requer `pnpm build` prévio): `pnpm test:e2e` (`playwright test`)
+- Executar testes E2E em modo interativo (UI): `pnpm test:e2e:ui` (`playwright test --ui`)
 - Build de produção (Chrome): `pnpm build`
 - Build de produção (Firefox): `pnpm build:firefox`
 - Gerar pacote `.zip` (Chrome): `pnpm zip`
@@ -71,13 +74,32 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 
 ## Instruções de Testes
 
-- Configurado em `vitest.config.ts` com o plugin `WxtVitest()`, `globals: true`, ambiente `jsdom` e `setupFiles: "./vitest.setup.ts"`.
+### Testes unitários e de integração (Vitest)
+
+- Configurado em `vitest.config.ts` com o plugin `WxtVitest()`, `globals: true`, ambiente `jsdom`, `setupFiles: "./vitest.setup.ts"` e `include: ["tests/src/**/*.test.{ts,tsx}"]` (que isola a suíte Vitest dos specs do Playwright).
 - `vitest.setup.ts` executa `fakeBrowser.reset()` no `beforeEach` e `cleanup()` no `afterEach`.
 - Rodar toda a suíte: `pnpm test`
 - Rodar um arquivo específico: `pnpm vitest run tests/src/app/settings/schema.test.ts`
 - Filtrar por nome de teste: `pnpm vitest run -t "<nome do teste>"`
 - Convenção de localização: espelhe a estrutura de `src/` dentro de `tests/src/` (ex.: `src/features/clock/use-clock.ts` -> `tests/src/features/clock/use-clock.test.tsx`).
 - Ao adicionar ou alterar lógica/componentes, atualize ou crie os testes correspondentes.
+
+### Testes E2E (Playwright)
+
+- Configurado em `playwright.config.ts` (`testDir: "./tests/e2e"`, `testMatch: ["**/*.spec.ts"]`, projeto `chromium` com `Desktop Chrome`, `trace: "on-first-retry"`, `screenshot: "only-on-failure"`, `retries: 2` e `workers: 1` no CI).
+- **Pré-requisitos locais:** instale o Chromium (`pnpm exec playwright install chromium`) e gere a build da extensão (`pnpm build`) antes de executar `pnpm test:e2e`.
+- Rodar toda a suíte: `pnpm test:e2e`
+- Rodar em modo interativo (UI): `pnpm test:e2e:ui`
+- Rodar um arquivo específico: `pnpm exec playwright test tests/e2e/newtab.spec.ts`
+- **Estrutura em `tests/e2e/`:**
+  - `*.spec.ts`: especificações dos fluxos ponta a ponta.
+  - `fixtures.ts`: carrega `.output/chrome-mv3` via `chromium.launchPersistentContext` com `channel: "chromium"`, abre `chrome://newtab`, falha o teste em caso de `pageerror` e expõe `newtabPage`, `extensionId`, `settingsPanel` e `searchBar`.
+  - `pages/*.page.ts`: Page Objects com locators acessíveis (`getByRole`).
+  - `helpers.ts`: tipos e helpers auxiliares locais dos testes E2E.
+- **Boas práticas no projeto:**
+  - Intercepte requisições externas com `context.route` / `page.route` + `route.fulfill(...)` para manter os testes offline e determinísticos.
+  - Evite instalar `@types/chrome` globalmente; prefira tipagem local em `tests/e2e/helpers.ts` para não poluir `src/` com a global `chrome`.
+  - Em testes com `reload()`, aguarde a persistência em `chrome.storage.local` antes de recarregar e aguarde um elemento pós-hidratação (`isLoaded === true`) antes de asserções de ausência de elementos.
 
 ## Estilo de Código e Convenções
 
@@ -86,17 +108,14 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 - **Exports:** prefira exports nomeados para componentes, hooks e funções (`App.tsx` também mantém export default).
 - **Tipos:** exporte interfaces de props/estado explícitas junto ao módulo (`ClockProps`, `ShortcutsGridProps`, `ClockState`).
 - **Classes CSS:** use `cn(...)` de `@/shared/utils/cn` ao combinar classes dinâmicas ou aceitar `className`.
-- **Lint/formatação:** configurado com **Biome** (`biome.json`), utilizando 2 espaços de indentação, aspas duplas, ponto e vírgula, organização automática de imports e suporte a diretivas do Tailwind CSS v4. A regra `noRestrictedImports` bloqueia imports diretos de `wxt/browser` fora de `src/platform/` (e `tests/src/platform/`). Execute `pnpm check` (ou `pnpm check:fix`) junto com `pnpm compile`.
+- **Lint/formatação:** configurado com **Biome** (`biome.json`), utilizando 2 espaços de indentação, aspas duplas, ponto e vírgula, organização automática de imports e suporte a diretivas do Tailwind CSS v4. A regra `noRestrictedImports` bloqueia imports diretos de `wxt/browser` fora de `src/platform/` (e `tests/src/platform/`). Em `tests/e2e/**`, `biome.json` define um override desabilitando apenas `noEmptyPattern` (útil para fixtures do Playwright), mantendo `noRestrictedImports` ativo. Execute `pnpm check` (ou `pnpm check:fix`) junto com `pnpm compile`.
 
 ## Build, CI/CD e Release
 
 - Os artefatos de build e pacotes `.zip` são gerados em `.output/` (ex.: `.output/chrome-mv3`, `.output/*.zip`).
-- **CI (`.github/workflows/ci.yml`):** dispara em push e PR para `main`, executando:
-  1. `pnpm install --frozen-lockfile`
-  2. `pnpm check`
-  3. `pnpm compile`
-  4. `pnpm test`
-  5. `pnpm build`
+- **CI (`.github/workflows/ci.yml`):** dispara em `push` para `main` e `pull_request` para `main` e `v*.*.*`, executando:
+  - Job `validate`: `pnpm install --frozen-lockfile`, `pnpm check`, `pnpm compile`, `pnpm test` e `pnpm build`.
+  - Job `e2e` (reusable workflow `.github/workflows/e2e.yml`, com `needs: validate`, também acionável via `workflow_dispatch`): instala dependências (`pnpm install --frozen-lockfile`), executa `pnpm build`, instala o Chromium (`pnpm exec playwright install --with-deps chromium`), executa `pnpm test:e2e` e faz upload do relatório em `playwright-report/`.
 - **Release (`.github/workflows/release.yml`):** dispara ao publicar tags `v*`. Verifica se a tag coincide com `version` em `package.json`, executa `pnpm check`, `pnpm compile`, `pnpm test`, `pnpm zip` e cria a GitHub Release anexando `.output/*.zip`.
 
 ## Segurança e Privacidade
@@ -114,3 +133,4 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
   - `pnpm compile`
   - `pnpm test`
   - `pnpm build`
+  - `pnpm test:e2e` (quando houver alterações em fluxos da interface ou nos testes E2E)

@@ -19,7 +19,7 @@
     "postinstall": "wxt prepare",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e-ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

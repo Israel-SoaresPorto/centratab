@@ -2,16 +2,16 @@ import { expect, test } from "./fixtures";
 
 test.describe("Pesquisa na nova aba", () => {
   test.beforeEach(async ({ context }) => {
-    await context.route("https://www.google.com/**", (route) => {
-      route.fulfill({
+    await context.route("https://www.google.*/**", async (route) => {
+      await route.fulfill({
         status: 200,
         contentType: "text/html",
         body: "<html><body><h1>Resultados da pesquisa</h1></body></html>",
       });
     });
 
-    await context.route("https://duckduckgo.com/**", (route) => {
-      route.fulfill({
+    await context.route("https://duckduckgo.com/**", async (route) => {
+      await route.fulfill({
         status: 200,
         contentType: "text/html",
         body: "<html><body><h1>Resultados da pesquisa DuckDuckGo</h1></body></html>",
@@ -37,13 +37,18 @@ test.describe("Pesquisa na nova aba", () => {
     newtabPage,
   }) => {
     // Alterar o provedor de pesquisa para um alternativo (exemplo: DuckDuckGo)
-    await searchBar.changeProvider("DuckDuckGo");
+    await searchBar.selectProvider("DuckDuckGo");
 
     // Digitar uma consulta de pesquisa
     await searchBar.search("Playwright");
 
     // Verificar se a URL mudou para o provedor de pesquisa alternativo com a consulta
-    await expect(newtabPage).toHaveURL(/.*duckduckgo\.com\/\?q=Playwright/);
+    await expect(newtabPage).toHaveURL(
+      (url) =>
+        url.hostname === "duckduckgo.com" &&
+        url.pathname === "/" &&
+        url.searchParams.get("q") === "Playwright",
+    );
   });
 
   test("pesquisa abrindo em uma nova aba", async ({ searchBar }) => {
