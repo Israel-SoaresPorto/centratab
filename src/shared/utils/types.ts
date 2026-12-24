@@ -1,3 +1,9 @@
+export type Result<T, E = string> =
+  { ok: true; value: T } | { ok: false; error: E };
+
+export type ResultWithCode<T, E = string> =
+  { ok: true; value: T } | { ok: false; code: E };
+
 /**
  * Verifica se o valor fornecido é um registro (um objeto com chaves de string e valores desconhecidos).
  */
