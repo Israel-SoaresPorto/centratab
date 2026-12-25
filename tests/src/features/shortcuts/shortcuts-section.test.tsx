@@ -32,7 +32,7 @@ describe("ShortcutsSection", () => {
     renderShortcutsSection();
 
     const addCard = await screen.findByRole("button", {
-      name: "Adicionar atalho",
+      name: "Novo Atalho",
     });
     await user.click(addCard);
 
@@ -49,7 +49,7 @@ describe("ShortcutsSection", () => {
 
     // Cards fixos permanecem nas duas últimas posições
     const listItems = screen.getAllByRole("listitem");
-    expect(listItems[listItems.length - 2]).toHaveTextContent("Adicionar");
+    expect(listItems[listItems.length - 2]).toHaveTextContent("Novo Atalho");
     expect(listItems[listItems.length - 1]).toHaveTextContent("Novo grupo");
 
     await waitFor(async () => {
@@ -65,7 +65,7 @@ describe("ShortcutsSection", () => {
     renderShortcutsSection();
 
     await user.click(
-      await screen.findByRole("button", { name: "Adicionar atalho" }),
+      await screen.findByRole("button", { name: "Novo Atalho" }),
     );
     await user.type(screen.getByLabelText("Nome"), "Malicioso");
     await user.type(screen.getByLabelText("URL"), "javascript:alert(1)");
@@ -125,7 +125,7 @@ describe("ShortcutsSection", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: "Adicionar atalho" }),
+      screen.getByRole("button", { name: "Novo Atalho" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Novo grupo" }),
@@ -153,7 +153,7 @@ describe("ShortcutsSection", () => {
       screen.queryByRole("button", { name: "Novo grupo" }),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Adicionar atalho" }));
+    await user.click(screen.getByRole("button", { name: "Novo Atalho" }));
     expect(screen.getByRole("combobox", { name: "Grupo" })).toHaveTextContent(
       "Trabalho",
     );

@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_SHORTCUTS,
@@ -8,10 +8,13 @@ import {
   type ShortcutGroup,
 } from "@/app/config/shortcuts";
 import { ShortcutsGrid } from "@/features/shortcuts/shortcut-grid";
+import { renderWithShortcutsContext } from "./shortcuts-test-utils";
 
 describe("ShortcutsGrid", () => {
   it("exibe os 6 atalhos padrão como links na aba atual", () => {
-    render(<ShortcutsGrid shortcuts={DEFAULT_SHORTCUTS} />);
+    renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: { visibleShortcuts: DEFAULT_SHORTCUTS },
+    });
 
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(DEFAULT_SHORTCUTS.length);
@@ -23,28 +26,36 @@ describe("ShortcutsGrid", () => {
     }
   });
 
-  it("permite percorrer todos os atalhos por teclado com Tab", async () => {
+  it("permite percorrer todos os atalhos e seus botões de ação por teclado com Tab", async () => {
     const user = userEvent.setup();
 
-    render(<ShortcutsGrid shortcuts={DEFAULT_SHORTCUTS} />);
+    renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: { visibleShortcuts: DEFAULT_SHORTCUTS },
+    });
 
     for (const shortcut of DEFAULT_SHORTCUTS) {
       await user.tab();
       expect(screen.getByRole("link", { name: shortcut.title })).toHaveFocus();
+      await user.tab();
+      expect(
+        screen.getByRole("button", { name: `Ações de ${shortcut.title}` }),
+      ).toHaveFocus();
     }
   });
 
   it("renderiza sem erros quando a lista de atalhos está vazia", () => {
-    render(<ShortcutsGrid shortcuts={[]} />);
+    renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: { visibleShortcuts: [] },
+    });
 
     expect(screen.getByRole("region", { name: "Atalhos" })).toBeInTheDocument();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   it("ignora URLs perigosas e exibe títulos com HTML estritamente como texto puro", () => {
-    const { container } = render(
-      <ShortcutsGrid
-        shortcuts={[
+    const { container } = renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: {
+        visibleShortcuts: [
           {
             id: "xss-url",
             title: "Malicioso",
@@ -57,9 +68,9 @@ describe("ShortcutsGrid", () => {
             url: "https://example.com",
             groupId: null,
           },
-        ]}
-      />,
-    );
+        ],
+      },
+    });
 
     expect(
       screen.queryByRole("link", { name: "Malicioso" }),
@@ -70,7 +81,7 @@ describe("ShortcutsGrid", () => {
     expect(container.querySelector("script")).toBeNull();
   });
 
-  it("exibe pastas antes dos atalhos sem grupo e mantém Adicionar atalho e Novo grupo fixos ao final", async () => {
+  it("exibe pastas antes dos atalhos sem grupo e mantém Novo Atalho e Novo grupo fixos ao final", async () => {
     const user = userEvent.setup();
     const groups: ShortcutGroup[] = [
       { id: "work", title: "Trabalho" },
@@ -88,20 +99,14 @@ describe("ShortcutsGrid", () => {
     const shortcutsByGroup = new Map<string, Shortcut[]>([
       ["work", [workShortcut]],
     ]);
-    const onAddShortcut = vi.fn();
-    const onAddGroup = vi.fn();
-    const onOpenGroup = vi.fn();
 
-    render(
-      <ShortcutsGrid
-        shortcuts={rootShortcuts}
-        groups={groups}
-        shortcutsByGroup={shortcutsByGroup}
-        onAddShortcut={onAddShortcut}
-        onAddGroup={onAddGroup}
-        onOpenGroup={onOpenGroup}
-      />,
-    );
+    const { actions } = renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: {
+        visibleShortcuts: rootShortcuts,
+        groups,
+        shortcutsByGroup,
+      },
+    });
 
     const listItems = screen.getAllByRole("listitem");
     expect(listItems).toHaveLength(5);
@@ -110,7 +115,7 @@ describe("ShortcutsGrid", () => {
     expect(listItems[2]).toHaveTextContent("GitHub");
     expect(
       within(listItems[3] as HTMLElement).getByRole("button", {
-        name: "Adicionar atalho",
+        name: "Novo Atalho",
       }),
     ).toBeInTheDocument();
     expect(
@@ -120,16 +125,16 @@ describe("ShortcutsGrid", () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Trabalho" }));
-    expect(onOpenGroup).toHaveBeenCalledWith("work");
+    expect(actions.openGroup).toHaveBeenCalledWith("work");
 
-    await user.click(screen.getByRole("button", { name: "Adicionar atalho" }));
-    expect(onAddShortcut).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole("button", { name: "Novo Atalho" }));
+    expect(actions.openAddShortcut).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole("button", { name: "Novo grupo" }));
-    expect(onAddGroup).toHaveBeenCalledTimes(1);
+    expect(actions.openAddGroup).toHaveBeenCalledTimes(1);
   });
 
-  it("substitui a grade principal pela visão da pasta com menu de ações no cabeçalho e apenas Adicionar ao final", async () => {
+  it("substitui a grade principal pela visão da pasta com menu de ações no cabeçalho e apenas Novo Atalho ao final", async () => {
     const user = userEvent.setup();
     const workGroup: ShortcutGroup = { id: "work", title: "Trabalho" };
     const workShortcuts: Shortcut[] = [
@@ -140,22 +145,14 @@ describe("ShortcutsGrid", () => {
         groupId: "work",
       },
     ];
-    const onCloseGroup = vi.fn();
-    const onRenameGroup = vi.fn();
-    const onDeleteGroup = vi.fn();
 
-    render(
-      <ShortcutsGrid
-        shortcuts={workShortcuts}
-        groups={[workGroup]}
-        activeGroup={workGroup}
-        onAddShortcut={vi.fn()}
-        onAddGroup={vi.fn()}
-        onCloseGroup={onCloseGroup}
-        onRenameGroup={onRenameGroup}
-        onDeleteGroup={onDeleteGroup}
-      />,
-    );
+    const { actions } = renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: {
+        visibleShortcuts: workShortcuts,
+        groups: [workGroup],
+        activeGroup: workGroup,
+      },
+    });
 
     expect(
       screen.getByRole("heading", { name: "Trabalho" }),
@@ -167,10 +164,10 @@ describe("ShortcutsGrid", () => {
     const listItems = screen.getAllByRole("listitem");
     expect(listItems).toHaveLength(2);
     expect(listItems[0]).toHaveTextContent("Jira");
-    expect(listItems[1]).toHaveTextContent("Adicionar");
+    expect(listItems[1]).toHaveTextContent("Novo Atalho");
 
     await user.click(screen.getByRole("button", { name: "Voltar" }));
-    expect(onCloseGroup).toHaveBeenCalledTimes(1);
+    expect(actions.closeGroup).toHaveBeenCalledTimes(1);
 
     const headerMenuTrigger = screen.getByRole("button", {
       name: "Ações do grupo Trabalho",
@@ -179,12 +176,12 @@ describe("ShortcutsGrid", () => {
     await user.click(
       await screen.findByRole("menuitem", { name: "Renomear grupo" }),
     );
-    expect(onRenameGroup).toHaveBeenCalledWith(workGroup);
+    expect(actions.openRenameGroup).toHaveBeenCalledWith(workGroup);
 
     await user.click(headerMenuTrigger);
     await user.click(
       await screen.findByRole("menuitem", { name: "Excluir grupo" }),
     );
-    expect(onDeleteGroup).toHaveBeenCalledWith(workGroup);
+    expect(actions.requestDeleteGroup).toHaveBeenCalledWith(workGroup);
   });
 });

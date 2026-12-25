@@ -1,10 +1,10 @@
 import { FolderPlus } from "lucide-react";
 import { memo } from "react";
-import { cn } from "@/shared/utils/cn";
+import { useShortcutsActions } from "@/features/shortcuts/provider/shortcuts-context";
 import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/utils/cn";
 
 export interface AddGroupCardProps {
-  onClick: () => void;
   className?: string;
 }
 
@@ -13,14 +13,15 @@ export interface AddGroupCardProps {
  * `SortableContext` para permanecer fixo ao final da grade principal.
  */
 export const AddGroupCard = memo(function AddGroupCard({
-  onClick,
   className,
 }: AddGroupCardProps) {
+  const { openAddGroup } = useShortcutsActions();
+
   return (
     <Button
       variant="ghost"
       type="button"
-      onClick={onClick}
+      onClick={openAddGroup}
       aria-label="Novo grupo"
       className={cn(
         "group flex w-30 h-fit p-4 cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",

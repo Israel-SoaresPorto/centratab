@@ -18,6 +18,10 @@ import {
 } from "react";
 import type { Shortcut, ShortcutGroup } from "@/app/config/shortcuts";
 import {
+  useShortcutsActions,
+  useShortcutsData,
+} from "@/features/shortcuts/provider/shortcuts-context";
+import {
   getGroupDndId,
   type ShortcutDragData,
 } from "@/features/shortcuts/shortcut-dnd";
@@ -54,33 +58,31 @@ function stopEventPropagation(event: SyntheticEvent) {
 
 export interface ShortcutGroupCardProps {
   group: ShortcutGroup;
-  shortcuts?: readonly Shortcut[];
   isDropTarget?: boolean;
   isDragOverlay?: boolean;
   canMovePrev?: boolean;
   canMoveNext?: boolean;
-  onOpen: (groupId: string) => void;
-  onRename?: (group: ShortcutGroup) => void;
-  onDelete?: (group: ShortcutGroup) => void;
-  onMovePrev?: (groupId: string) => void;
-  onMoveNext?: (groupId: string) => void;
   className?: string;
 }
 
 export const ShortcutGroupCard = memo(function ShortcutGroupCard({
   group,
-  shortcuts = EMPTY_SHORTCUTS,
   isDropTarget = false,
   isDragOverlay = false,
   canMovePrev = false,
   canMoveNext = false,
-  onOpen,
-  onRename,
-  onDelete,
-  onMovePrev,
-  onMoveNext,
   className,
 }: ShortcutGroupCardProps) {
+  const { shortcutsByGroup } = useShortcutsData();
+  const {
+    openGroup,
+    openRenameGroup,
+    requestDeleteGroup,
+    moveGroupPrev,
+    moveGroupNext,
+  } = useShortcutsActions();
+
+  const shortcuts = shortcutsByGroup.get(group.id) ?? EMPTY_SHORTCUTS;
   const suppressClickRef = useRef(false);
   const dragData: ShortcutDragData = { type: "group", group };
 
@@ -116,8 +118,6 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
     }
   }
 
-  const hasActions = Boolean(onRename || onDelete || onMovePrev || onMoveNext);
-
   const sortableStyle =
     isDragOverlay || (!transform && !transition)
       ? undefined
@@ -127,11 +127,11 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
         };
 
   const handleOpenClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (isDragging || suppressClickRef.current) {
+    if (isDragOverlay || isDragging || suppressClickRef.current) {
       event.preventDefault();
       return;
     }
-    onOpen(group.id);
+    openGroup(group.id);
   };
 
   return (
@@ -183,7 +183,7 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
         </span>
       </Button>
 
-      {!isDragOverlay && hasActions ? (
+      {!isDragOverlay ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -201,32 +201,32 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
             {MORE_ICON}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-44">
-            <DropdownMenuItem onClick={() => onOpen(group.id)}>
+            <DropdownMenuItem onClick={() => openGroup(group.id)}>
               {OPEN_ICON}
               Abrir
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMovePrev}
-              onClick={() => onMovePrev?.(group.id)}
+              onClick={() => moveGroupPrev(group.id)}
             >
               {MOVE_PREV_ICON}
               Mover para esquerda
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMoveNext}
-              onClick={() => onMoveNext?.(group.id)}
+              onClick={() => moveGroupNext(group.id)}
             >
               {MOVE_NEXT_ICON}
               Mover para direita
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onRename?.(group)}>
+            <DropdownMenuItem onClick={() => openRenameGroup(group)}>
               {RENAME_ICON}
               Renomear
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
-              onClick={() => onDelete?.(group)}
+              onClick={() => requestDeleteGroup(group)}
             >
               {DELETE_ICON}
               Excluir

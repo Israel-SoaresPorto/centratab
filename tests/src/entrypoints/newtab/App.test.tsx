@@ -30,7 +30,7 @@ describe("App (tela Início da nova aba)", () => {
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
     expect(
-      screen.getByRole("button", { name: "Adicionar atalho" }),
+      screen.getByRole("button", { name: "Novo Atalho" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Novo grupo" }),
@@ -101,12 +101,12 @@ describe("App (tela Início da nova aba)", () => {
     expect(screen.getAllByRole("link")).toHaveLength(DEFAULT_SHORTCUTS.length);
   });
 
-  it("bloqueia '/' ao abrir o modal pelo card Adicionar atalho", async () => {
+  it("bloqueia '/' ao abrir o modal pelo card Novo Atalho", async () => {
     const user = userEvent.setup();
     renderApp();
 
     const searchInput = await screen.findByRole("searchbox");
-    await user.click(screen.getByRole("button", { name: "Adicionar atalho" }));
+    await user.click(screen.getByRole("button", { name: "Novo Atalho" }));
     expect(
       await screen.findByRole("dialog", { name: "Adicionar atalho" }),
     ).toBeInTheDocument();

@@ -15,9 +15,13 @@ import {
 import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import { ArrowLeft, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
-import type { Shortcut, ShortcutGroup } from "@/app/config/shortcuts";
+import type { ShortcutGroup } from "@/app/config/shortcuts";
 import { AddGroupCard } from "@/features/shortcuts/add-group-card";
 import { AddShortcutCard } from "@/features/shortcuts/add-shortcut-card";
+import {
+  useShortcutsActions,
+  useShortcutsData,
+} from "@/features/shortcuts/provider/shortcuts-context";
 import {
   BACK_TO_ROOT_DROPPABLE_ID,
   getGroupDndId,
@@ -64,13 +68,12 @@ function isShortcutDragData(value: unknown): value is ShortcutDragData {
 
 interface BackToRootButtonProps {
   isDraggingShortcut: boolean;
-  onCloseGroup?: () => void;
 }
 
 const BackToRootButton = memo(function BackToRootButton({
   isDraggingShortcut,
-  onCloseGroup,
 }: BackToRootButtonProps) {
+  const { closeGroup } = useShortcutsActions();
   const { setNodeRef, isOver } = useDroppable({
     id: BACK_TO_ROOT_DROPPABLE_ID,
     disabled: !isDraggingShortcut,
@@ -82,7 +85,7 @@ const BackToRootButton = memo(function BackToRootButton({
       type="button"
       variant="ghost"
       size="sm"
-      onClick={onCloseGroup}
+      onClick={closeGroup}
       data-drop-target={isOver ? "true" : undefined}
       className={cn(
         "gap-1.5 transition-shadow",
@@ -97,55 +100,19 @@ const BackToRootButton = memo(function BackToRootButton({
 });
 
 export interface ShortcutsGridProps {
-  shortcuts: readonly Shortcut[];
-  groups?: readonly ShortcutGroup[];
-  allGroups?: readonly ShortcutGroup[];
-  shortcutsByGroup?: ReadonlyMap<string, readonly Shortcut[]>;
-  activeGroup?: ShortcutGroup | null;
-  onAddShortcut?: () => void;
-  onEditShortcut?: (shortcut: Shortcut) => void;
-  onDeleteShortcut?: (shortcutId: string) => void;
-  onMoveShortcutPrev?: (shortcutId: string) => void;
-  onMoveShortcutNext?: (shortcutId: string) => void;
-  onMoveShortcutToGroup?: (
-    shortcutId: string,
-    targetGroupId: string | null,
-  ) => void;
-  onReorderShortcuts?: (activeId: string, overId: string) => void;
-  onAddGroup?: () => void;
-  onOpenGroup?: (groupId: string) => void;
-  onCloseGroup?: () => void;
-  onRenameGroup?: (group: ShortcutGroup) => void;
-  onDeleteGroup?: (group: ShortcutGroup) => void;
-  onMoveGroupPrev?: (groupId: string) => void;
-  onMoveGroupNext?: (groupId: string) => void;
-  onReorderGroups?: (activeId: string, overId: string) => void;
   className?: string;
 }
 
-export function ShortcutsGrid({
-  shortcuts,
-  groups = EMPTY_GROUPS,
-  allGroups,
-  shortcutsByGroup,
-  activeGroup = null,
-  onAddShortcut,
-  onEditShortcut,
-  onDeleteShortcut,
-  onMoveShortcutPrev,
-  onMoveShortcutNext,
-  onMoveShortcutToGroup,
-  onReorderShortcuts,
-  onAddGroup,
-  onOpenGroup,
-  onCloseGroup,
-  onRenameGroup,
-  onDeleteGroup,
-  onMoveGroupPrev,
-  onMoveGroupNext,
-  onReorderGroups,
-  className,
-}: ShortcutsGridProps) {
+export function ShortcutsGrid({ className }: ShortcutsGridProps) {
+  const { activeGroup, groups, visibleShortcuts } = useShortcutsData();
+  const {
+    openRenameGroup,
+    requestDeleteGroup,
+    moveShortcutToGroup,
+    reorderShortcuts,
+    reorderGroups,
+  } = useShortcutsActions();
+
   const [activeDrag, setActiveDrag] = useState<ShortcutDragData | null>(null);
   const [activeDropGroupId, setActiveDropGroupId] = useState<string | null>(
     null,
@@ -157,12 +124,12 @@ export function ShortcutsGrid({
     }),
   );
 
-  const menuGroups = allGroups ?? groups;
-
   const validShortcuts = useMemo(
     () =>
-      shortcuts.filter((shortcut) => parseSafeHttpUrl(shortcut.url) !== null),
-    [shortcuts],
+      visibleShortcuts.filter(
+        (shortcut) => parseSafeHttpUrl(shortcut.url) !== null,
+      ),
+    [visibleShortcuts],
   );
 
   const visibleGroups = activeGroup === null ? groups : EMPTY_GROUPS;
@@ -216,7 +183,7 @@ export function ShortcutsGrid({
         activeData.type === "shortcut" &&
         over.id === BACK_TO_ROOT_DROPPABLE_ID
       ) {
-        onMoveShortcutToGroup?.(activeData.shortcut.id, null);
+        moveShortcutToGroup(activeData.shortcut.id, null);
         return;
       }
 
@@ -226,20 +193,20 @@ export function ShortcutsGrid({
       }
 
       if (activeData.type === "shortcut" && overData.type === "group") {
-        onMoveShortcutToGroup?.(activeData.shortcut.id, overData.group.id);
+        moveShortcutToGroup(activeData.shortcut.id, overData.group.id);
         return;
       }
 
       if (activeData.type === "shortcut" && overData.type === "shortcut") {
-        onReorderShortcuts?.(activeData.shortcut.id, overData.shortcut.id);
+        reorderShortcuts(activeData.shortcut.id, overData.shortcut.id);
         return;
       }
 
       if (activeData.type === "group" && overData.type === "group") {
-        onReorderGroups?.(activeData.group.id, overData.group.id);
+        reorderGroups(activeData.group.id, overData.group.id);
       }
     },
-    [onMoveShortcutToGroup, onReorderGroups, onReorderShortcuts],
+    [moveShortcutToGroup, reorderGroups, reorderShortcuts],
   );
 
   const handleDragCancel = useCallback(() => {
@@ -247,21 +214,10 @@ export function ShortcutsGrid({
     setActiveDropGroupId(null);
   }, []);
 
-  const handleOpenGroup = useCallback(
-    (groupId: string) => {
-      onOpenGroup?.(groupId);
-    },
-    [onOpenGroup],
-  );
-
   const isDraggingShortcut = activeDrag?.type === "shortcut";
-  const hasGroupHeaderMenu = Boolean(onRenameGroup || onDeleteGroup);
 
   return (
-    <section
-      aria-label="Atalhos"
-      className={cn("w-full", className)}
-    >
+    <section aria-label="Atalhos" className={cn("w-full", className)}>
       <DndContext
         sensors={sensors}
         collisionDetection={shortcutCollisionDetection}
@@ -273,17 +229,14 @@ export function ShortcutsGrid({
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             {activeGroup !== null ? (
-              <BackToRootButton
-                isDraggingShortcut={isDraggingShortcut}
-                onCloseGroup={onCloseGroup}
-              />
+              <BackToRootButton isDraggingShortcut={isDraggingShortcut} />
             ) : null}
             <h2 className="truncate text-base font-semibold text-foreground">
               {activeGroup?.title ?? "Todos os atalhos"}
             </h2>
           </div>
 
-          {hasGroupHeaderMenu && activeGroup ? (
+          {activeGroup ? (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -291,31 +244,25 @@ export function ShortcutsGrid({
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`Ações do grupo ${activeGroup?.title}`}
+                    aria-label={`Ações do grupo ${activeGroup.title}`}
                   />
                 }
               >
                 {MORE_ICON}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-auto min-w-44">
-                {onRenameGroup ? (
-                  <DropdownMenuItem onClick={() => onRenameGroup(activeGroup)}>
-                    {RENAME_ICON}
-                    Renomear grupo
-                  </DropdownMenuItem>
-                ) : null}
-                {onRenameGroup && onDeleteGroup ? (
-                  <DropdownMenuSeparator />
-                ) : null}
-                {onDeleteGroup ? (
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => onDeleteGroup(activeGroup)}
-                  >
-                    {DELETE_ICON}
-                    Excluir grupo
-                  </DropdownMenuItem>
-                ) : null}
+                <DropdownMenuItem onClick={() => openRenameGroup(activeGroup)}>
+                  {RENAME_ICON}
+                  Renomear grupo
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => requestDeleteGroup(activeGroup)}
+                >
+                  {DELETE_ICON}
+                  Excluir grupo
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -328,15 +275,9 @@ export function ShortcutsGrid({
                 <li key={group.id}>
                   <ShortcutGroupCard
                     group={group}
-                    shortcuts={shortcutsByGroup?.get(group.id)}
                     isDropTarget={activeDropGroupId === group.id}
                     canMovePrev={index > 0}
                     canMoveNext={index < visibleGroups.length - 1}
-                    onOpen={handleOpenGroup}
-                    onRename={onRenameGroup}
-                    onDelete={onDeleteGroup}
-                    onMovePrev={onMoveGroupPrev}
-                    onMoveNext={onMoveGroupNext}
                   />
                 </li>
               ))}
@@ -351,28 +292,20 @@ export function ShortcutsGrid({
               <li key={shortcut.id}>
                 <ShortcutCard
                   shortcut={shortcut}
-                  groups={menuGroups}
                   canMovePrev={index > 0}
                   canMoveNext={index < validShortcuts.length - 1}
-                  onEdit={onEditShortcut}
-                  onDelete={onDeleteShortcut}
-                  onMovePrev={onMoveShortcutPrev}
-                  onMoveNext={onMoveShortcutNext}
-                  onMoveToGroup={onMoveShortcutToGroup}
                 />
               </li>
             ))}
           </SortableContext>
 
-          {onAddShortcut ? (
-            <li>
-              <AddShortcutCard onClick={onAddShortcut} />
-            </li>
-          ) : null}
+          <li>
+            <AddShortcutCard />
+          </li>
 
-          {activeGroup === null && onAddGroup ? (
+          {activeGroup === null ? (
             <li>
-              <AddGroupCard onClick={onAddGroup} />
+              <AddGroupCard />
             </li>
           ) : null}
         </ul>
@@ -387,9 +320,7 @@ export function ShortcutsGrid({
           ) : activeDrag?.type === "group" ? (
             <ShortcutGroupCard
               group={activeDrag.group}
-              shortcuts={shortcutsByGroup?.get(activeDrag.group.id)}
               isDragOverlay={true}
-              onOpen={handleOpenGroup}
               className="shadow-lg"
             />
           ) : null}

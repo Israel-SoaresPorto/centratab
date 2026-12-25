@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Shortcut, ShortcutGroup } from "@/app/config/shortcuts";
 import { ShortcutCard } from "@/features/shortcuts/shortcut-card";
+import { renderWithShortcutsContext } from "./shortcuts-test-utils";
 
 const sampleGroups: readonly ShortcutGroup[] = [
   { id: "work", title: "Trabalho" },
@@ -24,9 +25,9 @@ const groupedShortcut: Shortcut = {
 };
 
 describe("ShortcutCard", () => {
-  it("renderiza link limpo sem menu quando não há callbacks de ação e ignora URL perigosa", () => {
-    const { rerender, container } = render(
-      <ShortcutCard shortcut={rootShortcut} />,
+  it("renderiza link limpo sem menu no modo isDragOverlay e ignora URL perigosa", () => {
+    const { rerender, container } = renderWithShortcutsContext(
+      <ShortcutCard shortcut={rootShortcut} isDragOverlay={true} />,
     );
 
     const link = screen.getByRole("link", { name: "GitHub" });
@@ -46,24 +47,13 @@ describe("ShortcutCard", () => {
 
   it("mantém o link ativo e exibe menu no hover/foco acionando editar, mover e excluir diretamente", async () => {
     const user = userEvent.setup();
-    const onEdit = vi.fn();
-    const onDelete = vi.fn();
-    const onMovePrev = vi.fn();
-    const onMoveNext = vi.fn();
-    const onMoveToGroup = vi.fn();
-
-    render(
+    const { actions } = renderWithShortcutsContext(
       <ShortcutCard
         shortcut={rootShortcut}
-        groups={sampleGroups}
         canMovePrev={false}
         canMoveNext={true}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        onMovePrev={onMovePrev}
-        onMoveNext={onMoveNext}
-        onMoveToGroup={onMoveToGroup}
       />,
+      { data: { groups: sampleGroups } },
     );
 
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
@@ -93,14 +83,14 @@ describe("ShortcutCard", () => {
     // Editar
     await user.click(menuTrigger);
     await user.click(await screen.findByRole("menuitem", { name: "Editar" }));
-    expect(onEdit).toHaveBeenCalledWith(rootShortcut);
+    expect(actions.openEditShortcut).toHaveBeenCalledWith(rootShortcut);
 
     // Mover para direita
     await user.click(menuTrigger);
     await user.click(
       await screen.findByRole("menuitem", { name: "Mover para direita" }),
     );
-    expect(onMoveNext).toHaveBeenCalledWith("s1");
+    expect(actions.moveShortcutNext).toHaveBeenCalledWith("s1");
 
     // Mover para grupo
     await user.click(menuTrigger);
@@ -108,24 +98,19 @@ describe("ShortcutCard", () => {
       screen.queryByRole("menuitem", { name: "Início (sem grupo)" }),
     ).not.toBeInTheDocument();
     await user.click(await screen.findByRole("menuitem", { name: "Trabalho" }));
-    expect(onMoveToGroup).toHaveBeenCalledWith("s1", "work");
+    expect(actions.moveShortcutToGroup).toHaveBeenCalledWith("s1", "work");
 
     // Excluir
     await user.click(menuTrigger);
     await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    expect(onDelete).toHaveBeenCalledWith("s1");
+    expect(actions.deleteShortcut).toHaveBeenCalledWith("s1");
   });
 
   it("exibe opção 'Início (sem grupo)' e oculta o grupo atual para atalhos agrupados", async () => {
     const user = userEvent.setup();
-    const onMoveToGroup = vi.fn();
-
-    render(
-      <ShortcutCard
-        shortcut={groupedShortcut}
-        groups={sampleGroups}
-        onMoveToGroup={onMoveToGroup}
-      />,
+    const { actions } = renderWithShortcutsContext(
+      <ShortcutCard shortcut={groupedShortcut} />,
+      { data: { groups: sampleGroups } },
     );
 
     await user.click(screen.getByRole("button", { name: "Ações de Jira" }));
@@ -139,6 +124,6 @@ describe("ShortcutCard", () => {
     await user.click(
       screen.getByRole("menuitem", { name: "Início (sem grupo)" }),
     );
-    expect(onMoveToGroup).toHaveBeenCalledWith("s2", null);
+    expect(actions.moveShortcutToGroup).toHaveBeenCalledWith("s2", null);
   });
 });

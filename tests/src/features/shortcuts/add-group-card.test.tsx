@@ -1,20 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AddGroupCard } from "@/features/shortcuts/add-group-card";
+import { renderWithShortcutsContext } from "./shortcuts-test-utils";
 
 describe("AddGroupCard", () => {
-  it("renderiza botão com rótulo 'Novo grupo' e dispara onClick", async () => {
+  it("renderiza botão com rótulo 'Novo grupo' e dispara openAddGroup", async () => {
     const user = userEvent.setup();
-    const onClick = vi.fn();
-
-    render(<AddGroupCard onClick={onClick} />);
+    const { actions } = renderWithShortcutsContext(<AddGroupCard />);
 
     const button = screen.getByRole("button", { name: "Novo grupo" });
     expect(button).toHaveTextContent("Novo grupo");
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
 
     await user.click(button);
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(actions.openAddGroup).toHaveBeenCalledTimes(1);
   });
 });

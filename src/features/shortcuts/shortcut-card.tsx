@@ -16,7 +16,11 @@ import {
   useEffect,
   useRef,
 } from "react";
-import type { Shortcut, ShortcutGroup } from "@/app/config/shortcuts";
+import type { Shortcut } from "@/app/config/shortcuts";
+import {
+  useShortcutsActions,
+  useShortcutsData,
+} from "@/features/shortcuts/provider/shortcuts-context";
 import {
   getShortcutDndId,
   type ShortcutDragData,
@@ -36,8 +40,6 @@ import { parseSafeHttpUrl } from "@/shared/utils/url";
 
 import { ShortcutIcon } from "./shortcut-icon";
 
-const EMPTY_GROUPS: readonly ShortcutGroup[] = [];
-
 const MORE_ICON = <MoreHorizontal className="size-3.5" aria-hidden="true" />;
 const EDIT_ICON = <Pencil className="size-3.5" aria-hidden="true" />;
 const MOVE_PREV_ICON = <ArrowLeft className="size-3.5" aria-hidden="true" />;
@@ -53,30 +55,27 @@ function stopEventPropagation(event: SyntheticEvent) {
 export interface ShortcutCardProps {
   shortcut: Shortcut;
   isDragOverlay?: boolean;
-  groups?: readonly ShortcutGroup[];
   canMovePrev?: boolean;
   canMoveNext?: boolean;
-  onEdit?: (shortcut: Shortcut) => void;
-  onDelete?: (shortcutId: string) => void;
-  onMovePrev?: (shortcutId: string) => void;
-  onMoveNext?: (shortcutId: string) => void;
-  onMoveToGroup?: (shortcutId: string, targetGroupId: string | null) => void;
   className?: string;
 }
 
 export const ShortcutCard = memo(function ShortcutCard({
   shortcut,
   isDragOverlay = false,
-  groups = EMPTY_GROUPS,
   canMovePrev = false,
   canMoveNext = false,
-  onEdit,
-  onDelete,
-  onMovePrev,
-  onMoveNext,
-  onMoveToGroup,
   className,
 }: ShortcutCardProps) {
+  const { groups } = useShortcutsData();
+  const {
+    openEditShortcut,
+    deleteShortcut,
+    moveShortcutPrev,
+    moveShortcutNext,
+    moveShortcutToGroup,
+  } = useShortcutsActions();
+
   const safeUrl = parseSafeHttpUrl(shortcut.url);
   const suppressClickRef = useRef(false);
   const dragData: ShortcutDragData = { type: "shortcut", shortcut };
@@ -107,9 +106,6 @@ export const ShortcutCard = memo(function ShortcutCard({
 
   if (!safeUrl) return null;
 
-  const hasActions = Boolean(
-    onEdit || onDelete || onMovePrev || onMoveNext || onMoveToGroup,
-  );
   const targetGroups = groups.filter((group) => group.id !== shortcut.groupId);
   const canMoveToRoot = shortcut.groupId !== null;
   const hasMoveDestinations = canMoveToRoot || targetGroups.length > 0;
@@ -157,7 +153,7 @@ export const ShortcutCard = memo(function ShortcutCard({
         </span>
       </a>
 
-      {!isDragOverlay && hasActions ? (
+      {!isDragOverlay ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -175,20 +171,20 @@ export const ShortcutCard = memo(function ShortcutCard({
             {MORE_ICON}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-44">
-            <DropdownMenuItem onClick={() => onEdit?.(shortcut)}>
+            <DropdownMenuItem onClick={() => openEditShortcut(shortcut)}>
               {EDIT_ICON}
               Editar
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMovePrev}
-              onClick={() => onMovePrev?.(shortcut.id)}
+              onClick={() => moveShortcutPrev(shortcut.id)}
             >
               {MOVE_PREV_ICON}
               Mover para esquerda
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMoveNext}
-              onClick={() => onMoveNext?.(shortcut.id)}
+              onClick={() => moveShortcutNext(shortcut.id)}
             >
               {MOVE_NEXT_ICON}
               Mover para direita
@@ -201,7 +197,7 @@ export const ShortcutCard = memo(function ShortcutCard({
                   <DropdownMenuLabel>Mover para</DropdownMenuLabel>
                   {canMoveToRoot ? (
                     <DropdownMenuItem
-                      onClick={() => onMoveToGroup?.(shortcut.id, null)}
+                      onClick={() => moveShortcutToGroup(shortcut.id, null)}
                     >
                       {HOME_ICON}
                       Início (sem grupo)
@@ -210,7 +206,7 @@ export const ShortcutCard = memo(function ShortcutCard({
                   {targetGroups.map((group) => (
                     <DropdownMenuItem
                       key={group.id}
-                      onClick={() => onMoveToGroup?.(shortcut.id, group.id)}
+                      onClick={() => moveShortcutToGroup(shortcut.id, group.id)}
                     >
                       {GROUP_ICON}
                       <span className="truncate">{group.title}</span>
@@ -223,7 +219,7 @@ export const ShortcutCard = memo(function ShortcutCard({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
-              onClick={() => onDelete?.(shortcut.id)}
+              onClick={() => deleteShortcut(shortcut.id)}
             >
               {DELETE_ICON}
               Excluir
