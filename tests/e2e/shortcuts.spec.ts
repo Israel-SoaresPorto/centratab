@@ -363,12 +363,12 @@ test.describe("Atalhos", () => {
       newtabPage,
     }) => {
       await setShortcutGroup(shortcuts.page, "Projetos", [
-        { title: "GitHub", url: "https://github.com" },
+        { title: "Jira", url: "https://jira.com" },
         { title: "GitLab", url: "https://gitlab.com" },
       ]);
       await shortcuts.goToShortcutGroupByName("Projetos");
 
-      const origem = shortcuts.getShortcutItemByName("GitHub");
+      const origem = shortcuts.getShortcutItemByName("Jira");
       const destino = shortcuts.getShortcutItemByName("GitLab");
       await expect(origem).toBeVisible();
       await expect(destino).toBeVisible();
@@ -395,12 +395,12 @@ test.describe("Atalhos", () => {
 
       await expect(shortcuts.section.getByRole("link")).toHaveText([
         "GitLab",
-        "GitHub",
+        "Jira",
       ]);
 
       await expectShortcutGroupOrder(shortcuts.page, "Projetos", [
         "GitLab",
-        "GitHub",
+        "Jira",
       ]);
 
       await newtabPage.reload();
@@ -409,7 +409,7 @@ test.describe("Atalhos", () => {
       await shortcuts.goToShortcutGroupByName("Projetos");
       await expect(shortcuts.section.getByRole("link")).toHaveText([
         "GitLab",
-        "GitHub",
+        "Jira",
       ]);
     });
 
