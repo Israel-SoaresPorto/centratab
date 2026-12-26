@@ -151,7 +151,7 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
         variant="ghost"
         onClick={handleOpenClick}
         className={cn(
-          "flex cursor-pointer h-fit flex-col items-center justify-center gap-2.5 rounded-xl p-4 hover:bg-transparent text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "flex w-full min-w-0 cursor-pointer h-fit flex-col items-center justify-center gap-2.5 rounded-xl p-4 hover:bg-transparent text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className,
         )}
       >

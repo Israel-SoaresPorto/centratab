@@ -1,4 +1,4 @@
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { normalizeShortcutGroupTitle } from "@/app/config/shortcuts";
 import {
   GROUP_FORM_PANEL_ID,
@@ -36,8 +36,6 @@ export function GroupFormDialog({
 }: GroupFormDialogProps) {
   useShortcutModalPanel(GROUP_FORM_PANEL_ID, open, onOpenChange);
 
-  const titleFieldId = useId();
-  const titleErrorId = useId();
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   const [wasOpen, setWasOpen] = useState(open);
@@ -84,19 +82,19 @@ export function GroupFormDialog({
         <form noValidate onSubmit={handleSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
             <label
-              htmlFor={titleFieldId}
+              htmlFor="group-title"
               className="text-sm font-medium text-foreground"
             >
               Nome do grupo
             </label>
             <Input
               ref={titleInputRef}
-              id={titleFieldId}
+              id="group-title"
               type="text"
               value={title}
               placeholder="Ex.: Trabalho"
               aria-invalid={error !== null}
-              aria-describedby={error ? titleErrorId : undefined}
+              aria-describedby={error ? "group-title-error" : undefined}
               onChange={(event) => {
                 setTitle(event.target.value);
                 if (error) setError(null);
@@ -104,7 +102,7 @@ export function GroupFormDialog({
             />
             {error ? (
               <p
-                id={titleErrorId}
+                id="group-title-error"
                 role="alert"
                 className="text-xs text-destructive"
               >

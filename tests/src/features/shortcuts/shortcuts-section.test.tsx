@@ -72,7 +72,7 @@ describe("ShortcutsSection", () => {
     await user.click(screen.getByRole("button", { name: "Adicionar" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Use apenas endereços com protocolo http:// ou https://.",
+      "Use apenas endereços com http:// ou https://.",
     );
 
     const saved = await loadSettings();

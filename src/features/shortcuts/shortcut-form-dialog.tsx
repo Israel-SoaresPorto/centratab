@@ -1,4 +1,4 @@
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import {
   normalizeShortcutTitle,
   normalizeShortcutUrlInput,
@@ -70,12 +70,6 @@ export function ShortcutFormDialog({
   onSubmit,
 }: ShortcutFormDialogProps) {
   useShortcutModalPanel(SHORTCUT_FORM_PANEL_ID, open, onOpenChange);
-
-  const titleFieldId = useId();
-  const titleErrorId = useId();
-  const urlFieldId = useId();
-  const urlErrorId = useId();
-  const groupFieldId = useId();
 
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const urlInputRef = useRef<HTMLInputElement | null>(null);
@@ -150,19 +144,19 @@ export function ShortcutFormDialog({
         <form noValidate onSubmit={handleSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
             <label
-              htmlFor={titleFieldId}
+              htmlFor="title"
               className="text-sm font-medium text-foreground"
             >
               Nome
             </label>
             <Input
               ref={titleInputRef}
-              id={titleFieldId}
+              id="title"
               type="text"
               value={title}
               placeholder="Ex.: GitHub"
               aria-invalid={titleError !== null}
-              aria-describedby={titleError ? titleErrorId : undefined}
+              aria-describedby={titleError ? "title-error" : undefined}
               onChange={(event) => {
                 setTitle(event.target.value);
                 if (titleError) setTitleError(null);
@@ -170,7 +164,7 @@ export function ShortcutFormDialog({
             />
             {titleError ? (
               <p
-                id={titleErrorId}
+                id="title-error"
                 role="alert"
                 className="text-xs text-destructive"
               >
@@ -181,21 +175,21 @@ export function ShortcutFormDialog({
 
           <div className="grid gap-1.5">
             <label
-              htmlFor={urlFieldId}
+              htmlFor="url"
               className="text-sm font-medium text-foreground"
             >
               URL
             </label>
             <Input
               ref={urlInputRef}
-              id={urlFieldId}
+              id="url"
               type="text"
               inputMode="url"
               autoComplete="off"
               value={url}
               placeholder="https://github.com ou github.com"
               aria-invalid={urlError !== null}
-              aria-describedby={urlError ? urlErrorId : undefined}
+              aria-describedby={urlError ? "url-error" : undefined}
               onChange={(event) => {
                 setUrl(event.target.value);
                 if (urlError) setUrlError(null);
@@ -203,7 +197,7 @@ export function ShortcutFormDialog({
             />
             {urlError ? (
               <p
-                id={urlErrorId}
+                id="url-error"
                 role="alert"
                 className="text-xs text-destructive"
               >
@@ -215,7 +209,7 @@ export function ShortcutFormDialog({
           {groups.length > 0 ? (
             <div className="grid gap-1.5">
               <label
-                htmlFor={groupFieldId}
+                htmlFor="group"
                 className="text-sm font-medium text-foreground"
               >
                 Grupo
@@ -230,7 +224,7 @@ export function ShortcutFormDialog({
                   );
                 }}
               >
-                <SelectTrigger id={groupFieldId} className="w-full">
+                <SelectTrigger id="group" className="w-full">
                   <span className="truncate">
                     {selectedGroup ? selectedGroup.title : "Sem grupo (Início)"}
                   </span>

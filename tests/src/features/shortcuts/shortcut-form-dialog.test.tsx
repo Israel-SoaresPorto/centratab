@@ -193,7 +193,7 @@ describe("ShortcutFormDialog", () => {
       await user.click(submitButton);
       expect(urlInput).toHaveAttribute("aria-invalid", "true");
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Use apenas endereços com protocolo http:// ou https://.",
+        "Use apenas endereços com http:// ou https://.",
       );
       expect(onSubmit).not.toHaveBeenCalled();
     }
