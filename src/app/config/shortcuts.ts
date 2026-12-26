@@ -23,10 +23,9 @@ export type ShortcutValidationResult<T> = Result<T, string>;
 const SHORTCUT_URL_ERROR_MESSAGES: Record<HttpUrlErrorCode, string> = {
   empty: "Informe a URL do atalho.",
   whitespace: "A URL não pode conter espaços.",
-  unsupported_protocol:
-    "Use apenas endereços com protocolo http:// ou https://.",
+  unsupported_protocol: "Use apenas endereços com http:// ou https://.",
   invalid_url:
-    "Informe uma URL válida (ex.: https://github.com ou github.com).",
+    "Informe uma URL válida (ex.: https://www.google.com ou www.google.com).",
 };
 
 /**

@@ -220,7 +220,7 @@ describe("normalizeShortcutUrlInput", () => {
       const result = normalizeShortcutUrlInput(input);
       expect(result, `Esperava bloqueio para "${input}"`).toEqual({
         ok: false,
-        error: "Use apenas endereços com protocolo http:// ou https://.",
+        error: "Use apenas endereços com http:// ou https://.",
       });
     }
   });
