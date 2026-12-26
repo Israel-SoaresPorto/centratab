@@ -8,6 +8,7 @@ import {
 } from "@playwright/test";
 import { SearchBarPage } from "./pages/search-bar.page";
 import { SettingsPanelPage } from "./pages/settings-panel.page";
+import { ShortcutsPage } from "./pages/shortcuts.page";
 
 const EXTENSION_PATH = path.resolve(
   import.meta.dirname,
@@ -20,6 +21,7 @@ export interface NewTabContext {
   newtabPage: Page;
   settingsPanel: SettingsPanelPage;
   searchBar: SearchBarPage;
+  shortcuts: ShortcutsPage;
 }
 
 export const test = base.extend<NewTabContext>({
@@ -91,6 +93,11 @@ export const test = base.extend<NewTabContext>({
   searchBar: async ({ newtabPage }, use) => {
     const searchBar = new SearchBarPage(newtabPage);
     await use(searchBar);
+  },
+
+  shortcuts: async ({ newtabPage }, use) => {
+    const shortcuts = new ShortcutsPage(newtabPage);
+    await use(shortcuts);
   },
 });
 

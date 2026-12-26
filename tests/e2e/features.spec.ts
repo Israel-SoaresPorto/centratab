@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import type { ExtensionGlobal } from "./helpers";
+import type { ExtensionGlobal } from "./helpers/types";
 
 test.describe("Recursos da extensão", () => {
   test("desabilita/habilita o relógio na aba", async ({

@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SHORTCUTS } from "@/app/config/shortcuts";
 import { createDefaultUserSettings } from "@/app/settings/schema";
@@ -28,6 +29,15 @@ describe("App (tela Início da nova aba)", () => {
     expect(clock).toBeInTheDocument();
     expect(search).toBeInTheDocument();
     expect(shortcuts).toHaveLength(DEFAULT_SHORTCUTS.length);
+    expect(
+      screen.getByRole("button", { name: "Novo Atalho" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Novo grupo" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Editar atalhos" }),
+    ).not.toBeInTheDocument();
 
     const firstShortcut = shortcuts[0];
     expect(firstShortcut).toBeDefined();
@@ -89,5 +99,19 @@ describe("App (tela Início da nova aba)", () => {
       screen.getByRole("search", { name: "Pesquisa na web" }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(DEFAULT_SHORTCUTS.length);
+  });
+
+  it("bloqueia '/' ao abrir o modal pelo card Novo Atalho", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const searchInput = await screen.findByRole("searchbox");
+    await user.click(screen.getByRole("button", { name: "Novo Atalho" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Adicionar atalho" }),
+    ).toBeInTheDocument();
+
+    await user.keyboard("/");
+    expect(searchInput).not.toHaveFocus();
   });
 });

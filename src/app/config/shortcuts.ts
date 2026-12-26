@@ -1,6 +1,10 @@
 import { normalizeNonEmptyString } from "@/shared/utils/normalizers";
-import { isRecord } from "@/shared/utils/types";
-import { parseSafeHttpUrl } from "@/shared/utils/url";
+import { isRecord, type Result } from "@/shared/utils/types";
+import {
+  type HttpUrlErrorCode,
+  normalizeHttpUrlInput,
+  parseSafeHttpUrl,
+} from "@/shared/utils/url";
 
 export interface ShortcutGroup {
   id: string;
@@ -12,6 +16,82 @@ export interface Shortcut {
   title: string;
   url: string;
   groupId: string | null;
+}
+
+export type ShortcutValidationResult<T> = Result<T, string>;
+
+const SHORTCUT_URL_ERROR_MESSAGES: Record<HttpUrlErrorCode, string> = {
+  empty: "Informe a URL do atalho.",
+  whitespace: "A URL não pode conter espaços.",
+  unsupported_protocol: "Use apenas endereços com http:// ou https://.",
+  invalid_url:
+    "Informe uma URL válida (ex.: https://www.google.com ou www.google.com).",
+};
+
+/**
+ * Normaliza e valida o nome de um atalho.
+ */
+export function normalizeShortcutTitle(
+  rawTitle: string,
+): ShortcutValidationResult<string> {
+  const title = normalizeNonEmptyString(rawTitle);
+  if (!title) {
+    return { ok: false, error: "Informe o nome do atalho." };
+  }
+  return { ok: true, value: title };
+}
+
+/**
+ * Normaliza e valida o nome de um grupo de atalhos.
+ */
+export function normalizeShortcutGroupTitle(
+  rawTitle: string,
+): ShortcutValidationResult<string> {
+  const title = normalizeNonEmptyString(rawTitle);
+  if (!title) {
+    return { ok: false, error: "Informe o nome do grupo." };
+  }
+  return { ok: true, value: title };
+}
+
+/**
+ * Normaliza e valida a URL digitada para um atalho.
+ * Aceita domínios sem protocolo (prefixando `https://`) e bloqueia qualquer
+ * esquema diferente de `http:` / `https:` (ex.: `javascript:`, `data:`, `file:`).
+ */
+export function normalizeShortcutUrlInput(
+  rawInput: string,
+): ShortcutValidationResult<string> {
+  const result = normalizeHttpUrlInput(rawInput);
+  if (!result.ok) {
+    return {
+      ok: false,
+      error: SHORTCUT_URL_ERROR_MESSAGES[result.code],
+    };
+  }
+  return result;
+}
+
+/**
+ * Filtra os atalhos pertencentes a um grupo específico (ou sem grupo quando `groupId` é `null`),
+ * preservando a ordem atual.
+ */
+export function getShortcutsByGroup(
+  shortcuts: readonly Shortcut[],
+  groupId: string | null,
+): Shortcut[] {
+  return shortcuts.filter((shortcut) => shortcut.groupId === groupId);
+}
+
+/**
+ * Retorna o grupo correspondente ao `groupId` informado, ou `null` se não encontrado.
+ */
+export function getShortcutGroupById(
+  groups: readonly ShortcutGroup[],
+  groupId: string | null,
+): ShortcutGroup | null {
+  if (groupId === null) return null;
+  return groups.find((group) => group.id === groupId) ?? null;
 }
 
 export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
