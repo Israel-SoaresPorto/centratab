@@ -20,7 +20,7 @@ export function App() {
           <SettingsPanel />
         </header>
 
-        <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-center gap-10 px-6 py-12">
+        <main className="mx-auto flex min-h-screen w-full max-w-screen-lg flex-col items-center justify-center gap-10 px-6 py-8">
           <FeatureEnable feature="clock">
             <Clock />
           </FeatureEnable>

@@ -67,7 +67,6 @@ export function ShortcutIcon({
           draggable={false}
           onLoad={handleLoad}
           onError={handleError}
-          style={{ filter: "var(--favicon-filter)" }}
           className={
             isMini
               ? "size-3.5 rounded-[2px] object-contain"

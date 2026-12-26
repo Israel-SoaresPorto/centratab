@@ -24,7 +24,7 @@ export const AddGroupCard = memo(function AddGroupCard({
       onClick={openAddGroup}
       aria-label="Novo grupo"
       className={cn(
-        "group flex w-30 h-fit p-4 cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "group flex w-27.5 h-fit p-4 cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
@@ -34,7 +34,7 @@ export const AddGroupCard = memo(function AddGroupCard({
       >
         <FolderPlus className="size-5" aria-hidden="true" />
       </span>
-      <span className="w-full truncate text-sm font-medium">Novo grupo</span>
+      <span className="w-full truncate text-xs font-medium">Novo grupo</span>
     </Button>
   );
 });

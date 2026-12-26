@@ -42,16 +42,6 @@ const EMPTY_SHORTCUTS: readonly Shortcut[] = [];
 const MAX_PREVIEW_ITEMS = 4;
 const MINI_FAVICON_SIZE = 16;
 
-const FOLDER_ICON = (
-  <Folder className="size-6 text-muted-foreground" aria-hidden="true" />
-);
-const MORE_ICON = <MoreHorizontal className="size-3.5" aria-hidden="true" />;
-const OPEN_ICON = <FolderOpen className="size-3.5" aria-hidden="true" />;
-const MOVE_PREV_ICON = <ArrowLeft className="size-3.5" aria-hidden="true" />;
-const MOVE_NEXT_ICON = <ArrowRight className="size-3.5" aria-hidden="true" />;
-const RENAME_ICON = <Pencil className="size-3.5" aria-hidden="true" />;
-const DELETE_ICON = <Trash2 className="size-3.5" aria-hidden="true" />;
-
 function stopEventPropagation(event: SyntheticEvent) {
   event.stopPropagation();
 }
@@ -141,7 +131,7 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
       data-drop-target={isDropTarget ? "true" : undefined}
       {...(isDragOverlay ? undefined : listeners)}
       className={cn(
-        "group/card relative rounded-xl transition-shadow w-30",
+        "group/card relative rounded-xl transition-shadow w-27.5",
         isDragging && !isDragOverlay ? "opacity-40" : null,
         isDropTarget ? "bg-accent/60 ring-2 ring-primary" : null,
       )}
@@ -175,7 +165,10 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
             aria-hidden="true"
             className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-transform group-hover/card:scale-105"
           >
-            {FOLDER_ICON}
+            <Folder
+              className="size-6 text-muted-foreground"
+              aria-hidden="true"
+            />
           </span>
         )}
         <span className="w-full truncate text-sm font-medium">
@@ -198,37 +191,37 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
               />
             }
           >
-            {MORE_ICON}
+            <MoreHorizontal className="size-3.5" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-44">
             <DropdownMenuItem onClick={() => openGroup(group.id)}>
-              {OPEN_ICON}
+              <FolderOpen className="size-3.5" aria-hidden="true" />
               Abrir
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMovePrev}
               onClick={() => moveGroupPrev(group.id)}
             >
-              {MOVE_PREV_ICON}
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
               Mover para esquerda
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={!canMoveNext}
               onClick={() => moveGroupNext(group.id)}
             >
-              {MOVE_NEXT_ICON}
+              <ArrowRight className="size-3.5" aria-hidden="true" />
               Mover para direita
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => openRenameGroup(group)}>
-              {RENAME_ICON}
+              <Pencil className="size-3.5" aria-hidden="true" />
               Renomear
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
               onClick={() => requestDeleteGroup(group)}
             >
-              {DELETE_ICON}
+              <Trash2 className="size-3.5" aria-hidden="true" />
               Excluir
             </DropdownMenuItem>
           </DropdownMenuContent>

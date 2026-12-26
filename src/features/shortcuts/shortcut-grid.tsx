@@ -45,11 +45,6 @@ import { ShortcutCard } from "./shortcut-card";
 const EMPTY_GROUPS: readonly ShortcutGroup[] = [];
 const POINTER_ACTIVATION_CONSTRAINT = { distance: 6 };
 
-const ARROW_LEFT_ICON = <ArrowLeft className="size-4" aria-hidden="true" />;
-const MORE_ICON = <MoreHorizontal className="size-4" aria-hidden="true" />;
-const RENAME_ICON = <Pencil className="size-3.5" aria-hidden="true" />;
-const DELETE_ICON = <Trash2 className="size-3.5" aria-hidden="true" />;
-
 const shortcutCollisionDetection: CollisionDetection = (args) => {
   const pointerCollisions = pointerWithin(args);
   if (pointerCollisions.length > 0) {
@@ -93,7 +88,7 @@ const BackToRootButton = memo(function BackToRootButton({
         isOver && "bg-accent text-accent-foreground ring-2 ring-primary",
       )}
     >
-      {ARROW_LEFT_ICON}
+      <ArrowLeft className="size-4" aria-hidden="true" />
       <span>{isOver ? "Solte para mover para o Início" : "Voltar"}</span>
     </Button>
   );
@@ -232,11 +227,11 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
               <BackToRootButton isDraggingShortcut={isDraggingShortcut} />
             ) : null}
             <h2 className="truncate text-base font-semibold text-foreground">
-              {activeGroup?.title ?? "Todos os atalhos"}
+              {activeGroup?.title ?? "Atalhos"}
             </h2>
           </div>
 
-          {activeGroup ? (
+          {activeGroup && (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
@@ -248,11 +243,11 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
                   />
                 }
               >
-                {MORE_ICON}
+                <MoreHorizontal className="size-4" aria-hidden="true" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-auto min-w-44">
                 <DropdownMenuItem onClick={() => openRenameGroup(activeGroup)}>
-                  {RENAME_ICON}
+                  <Pencil className="size-3.5" aria-hidden="true" />
                   Renomear grupo
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -260,15 +255,15 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
                   variant="destructive"
                   onClick={() => requestDeleteGroup(activeGroup)}
                 >
-                  {DELETE_ICON}
+                  <Trash2 className="size-3.5" aria-hidden="true" />
                   Excluir grupo
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : null}
+          )}
         </div>
 
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] justify-items-center gap-2">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(0,106px))] justify-center gap-2 min-h-[30vh]">
           {visibleGroups.length > 0 ? (
             <SortableContext items={groupDndIds} strategy={rectSortingStrategy}>
               {visibleGroups.map((group, index) => (
@@ -303,11 +298,11 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
             <AddShortcutCard />
           </li>
 
-          {activeGroup === null ? (
+          {!activeGroup && (
             <li>
               <AddGroupCard />
             </li>
-          ) : null}
+          )}
         </ul>
 
         <DragOverlay>

@@ -24,7 +24,7 @@ export const AddShortcutCard = memo(function AddShortcutCard({
       onClick={openAddShortcut}
       aria-label="Novo Atalho"
       className={cn(
-        "group flex w-30 h-fit cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "group flex w-27.5 h-fit cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
@@ -34,7 +34,7 @@ export const AddShortcutCard = memo(function AddShortcutCard({
       >
         <Plus className="size-5" aria-hidden="true" />
       </span>
-      <span className="w-full truncate text-sm font-medium">Novo Atalho</span>
+      <span className="w-full truncate text-xs font-medium">Novo Atalho</span>
     </Button>
   );
 });

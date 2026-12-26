@@ -130,7 +130,7 @@ export const ShortcutCard = memo(function ShortcutCard({
       style={sortableStyle}
       {...(isDragOverlay ? undefined : listeners)}
       className={cn(
-        "w-30 group/card rounded-xl relative transition-shadow",
+        "w-26 group/card rounded-xl relative transition-shadow",
         isDragging && !isDragOverlay ? "opacity-40" : null,
       )}
     >
@@ -148,7 +148,7 @@ export const ShortcutCard = memo(function ShortcutCard({
           title={shortcut.title}
           className="transition-transform group-hover/card:scale-105"
         />
-        <span className="w-full truncate text-sm font-medium">
+        <span className="w-full truncate text-xs font-medium">
           {shortcut.title}
         </span>
       </a>
@@ -164,7 +164,7 @@ export const ShortcutCard = memo(function ShortcutCard({
                 aria-label={`Ações de ${shortcut.title}`}
                 onPointerDown={stopEventPropagation}
                 onClick={stopEventPropagation}
-                className="absolute top-1.5 right-6 backdrop-blur-xs opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
+                className="absolute top-1.5 right-4 backdrop-blur-xs opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
               />
             }
           >
