@@ -373,8 +373,10 @@ test.describe("Atalhos", () => {
       await expect(origem).toBeVisible();
       await expect(destino).toBeVisible();
 
-      const origemBox = await origem.boundingBox();
-      const destinoBox = await destino.boundingBox();
+      const origemLink = origem.getByRole("link");
+      const destinoLink = destino.getByRole("link");
+      const origemBox = await origemLink.boundingBox();
+      const destinoBox = await destinoLink.boundingBox();
       if (!origemBox || !destinoBox)
         throw new Error("Atalho sem posição visível");
 
