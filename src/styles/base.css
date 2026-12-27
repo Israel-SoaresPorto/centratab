@@ -32,3 +32,9 @@
   background-color: color-mix(in oklch, var(--card) 82%, transparent);
   backdrop-filter: blur(12px);
 }
+
+:root[data-has-background="true"] [data-slot="shortcut-icon"],
+:root[data-has-background="true"] [data-slot="shortcut-tile-surface"] {
+  background-color: color-mix(in oklch, var(--muted) 84%, transparent);
+  backdrop-filter: blur(8px);
+}

@@ -130,7 +130,8 @@ export const ShortcutCard = memo(function ShortcutCard({
       style={sortableStyle}
       {...(isDragOverlay ? undefined : listeners)}
       className={cn(
-        "w-26 group/card rounded-xl relative transition-shadow",
+        "group/card relative rounded-xl transition-shadow",
+        isDragOverlay ? "w-(--shortcut-card-width)" : "w-full",
         isDragging && !isDragOverlay ? "opacity-40" : null,
       )}
     >
@@ -139,7 +140,7 @@ export const ShortcutCard = memo(function ShortcutCard({
         draggable={false}
         onClick={handleLinkClick}
         className={cn(
-          "p-4 flex flex-col items-center justify-center gap-2.5 rounded-xl text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "flex flex-col items-center justify-center gap-(--shortcut-card-gap) rounded-xl p-(--shortcut-card-padding) text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className,
         )}
       >
@@ -148,7 +149,10 @@ export const ShortcutCard = memo(function ShortcutCard({
           title={shortcut.title}
           className="transition-transform group-hover/card:scale-105"
         />
-        <span className="w-full truncate text-xs font-medium">
+        <span
+          data-slot="background-readable-text"
+          className="w-full truncate text-xs font-medium"
+        >
           {shortcut.title}
         </span>
       </a>
@@ -164,7 +168,7 @@ export const ShortcutCard = memo(function ShortcutCard({
                 aria-label={`Ações de ${shortcut.title}`}
                 onPointerDown={stopEventPropagation}
                 onClick={stopEventPropagation}
-                className="absolute top-1.5 right-4 backdrop-blur-xs opacity-0 transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
+                className="absolute top-(--shortcut-actions-top) right-(--shortcut-actions-right) opacity-0 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
               />
             }
           >
