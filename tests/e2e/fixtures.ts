@@ -7,8 +7,9 @@ import {
   type Page,
 } from "@playwright/test";
 import { SearchBarPage } from "./pages/search-bar.page";
-import { SettingsPanelPage } from "./pages/settings-panel.page";
 import { ShortcutsPage } from "./pages/shortcuts.page";
+import { SettingsPanelPage } from "./pages/settings-panel.page";
+import { FeaturesSettingsPage } from "./pages/features-settings.page";
 
 const EXTENSION_PATH = path.resolve(
   import.meta.dirname,
@@ -20,6 +21,7 @@ export interface NewTabContext {
   extensionId: string;
   newtabPage: Page;
   settingsPanel: SettingsPanelPage;
+  featuresSettings: FeaturesSettingsPage;
   searchBar: SearchBarPage;
   shortcuts: ShortcutsPage;
 }
@@ -87,6 +89,11 @@ export const test = base.extend<NewTabContext>({
 
   settingsPanel: async ({ newtabPage }, use) => {
     const settingsPanel = new SettingsPanelPage(newtabPage);
+    await use(settingsPanel);
+  },
+
+  featuresSettings: async ({ newtabPage }, use) => {
+    const settingsPanel = new FeaturesSettingsPage(newtabPage);
     await use(settingsPanel);
   },
 
