@@ -7,8 +7,12 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-active);
   }
+}
+
+:root body {
+  font-family: var(--main-font);
+  font-size: 1rem;
 }
 
 /* Filtro de dessaturação dos favicons em repouso, revertido no hover/foco do card */

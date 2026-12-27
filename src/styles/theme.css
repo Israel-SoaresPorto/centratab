@@ -29,11 +29,10 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 
-  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
-  --font-serif: "Merriweather", Georgia, Cambria, "Times New Roman", serif;
-  --font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
-    Menlo, monospace;
+  --font-sans: var(--font-family-sans);
+  --font-serif: var(--font-family-serif);
+  --font-mono: var(--font-family-mono);
+  --font-active: var(--main-font);
 
   /* Piso mínimo de 11px em toda a escala tipográfica */
   --text-xs: max(0.75rem, 11px);
@@ -45,7 +44,14 @@
 :root {
   color-scheme: light;
   --radius: 0.625rem;
-  --font-active: var(--font-sans);
+  --font-family-sans:
+    "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-family-serif:
+    "Merriweather", Georgia, Cambria, "Times New Roman", serif;
+  --font-family-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+  --main-font: var(--font-family-sans);
 
   /* Densidade da grade de atalhos (spacious padrão) */
   --shortcut-card-width: 6.875rem;
@@ -196,7 +202,7 @@
 }
 
 /* ============================================================================
- * 3. Dracula (sempre escuro — DEC-004)
+ * 3. Dracula (sempre escuro)
  * ========================================================================== */
 :root[data-theme="dracula"] {
   color-scheme: dark;
@@ -335,7 +341,7 @@
 }
 
 /* ============================================================================
- * 6. Midnight (sempre escuro — DEC-004)
+ * 6. Midnight (sempre escuro)
  * ========================================================================== */
 :root[data-theme="midnight"] {
   color-scheme: dark;
@@ -364,18 +370,18 @@
 }
 
 /* ============================================================================
- * Tipografia: famílias e escalas (em rem com piso mínimo de 11px)
+ * Tipografia: famílias e escalas
  * ========================================================================== */
 :root[data-font-family="sans"] {
-  --font-active: var(--font-sans);
+  --main-font: var(--font-family-sans);
 }
 
 :root[data-font-family="serif"] {
-  --font-active: var(--font-serif);
+  --main-font: var(--font-family-serif);
 }
 
 :root[data-font-family="mono"] {
-  --font-active: var(--font-mono);
+  --main-font: var(--font-family-mono);
 }
 
 :root[data-font-scale="sm"] {
