@@ -61,7 +61,8 @@
   --shortcut-icon-size: 3rem;
   --shortcut-favicon-size: 2rem;
   --shortcut-actions-top: 0.375rem;
-  --shortcut-actions-right: 0.5rem;
+  --shortcut-actions-right: 1.25rem;
+  --shortcut-actions-size: 1.5rem;
 
   /* Clean Minimal — Light */
   --background: oklch(1 0 0);
@@ -406,6 +407,7 @@
   --shortcut-card-gap: 0.375rem;
   --shortcut-icon-size: 2.5rem;
   --shortcut-favicon-size: 1.625rem;
-  --shortcut-actions-top: 0.25rem;
-  --shortcut-actions-right: 0.25rem;
+  --shortcut-actions-top: 0.05rem;
+  --shortcut-actions-right: 0.875rem;
+  --shortcut-actions-size: 1.25rem;
 }

@@ -193,7 +193,7 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
                 aria-label={`Ações do grupo ${group.title}`}
                 onPointerDown={stopEventPropagation}
                 onClick={stopEventPropagation}
-                className="absolute top-(--shortcut-actions-top) right-(--shortcut-actions-right) opacity-0 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
+                className="size-(--shortcut-actions-size) absolute top-(--shortcut-actions-top) right-(--shortcut-actions-right) opacity-0 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
               />
             }
           >
