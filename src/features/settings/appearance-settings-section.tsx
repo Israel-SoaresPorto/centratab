@@ -30,6 +30,10 @@ import {
   validateBackgroundImageFile,
 } from "@/platform/background-storage";
 import { Button } from "@/shared/components/ui/button";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@/shared/components/ui/toggle-group";
 import { cn } from "@/shared/utils/cn";
 
 const ACCEPTED_IMAGE_TYPES = ALLOWED_BACKGROUND_MIME_TYPES.join(",");
@@ -209,7 +213,15 @@ export const AppearanceSettingsSection = memo(
         {/* Seleção de Tema */}
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-foreground">Tema</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <ToggleGroup
+            value={[theme]}
+            onValueChange={(values) => {
+              const nextTheme = values[0] as ThemeId;
+              handleSelectTheme(nextTheme);
+            }}
+            className="w-full grid grid-cols-2 gap-1.5"
+            size="lg"
+          >
             {THEME_CONFIGS.map((config) => {
               const isSelected = theme === config.id;
               const previewMode = resolveEffectiveColorMode(
@@ -220,19 +232,18 @@ export const AppearanceSettingsSection = memo(
               const swatches = config.swatches[previewMode];
 
               return (
-                <button
+                <ToggleGroupItem
                   key={config.id}
-                  type="button"
+                  value={config.id}
                   aria-pressed={isSelected}
-                  onClick={() => handleSelectTheme(config.id)}
                   className={cn(
-                    "flex cursor-pointer flex-col gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex cursor-pointer flex-col items-start gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring h-fit",
                     isSelected
                       ? "border-primary bg-accent/70 ring-1 ring-primary"
                       : "border-border/70 bg-background/60 hover:border-border hover:bg-accent/40",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 w-full">
                     <span
                       className="flex items-center gap-1"
                       aria-hidden="true"
@@ -265,10 +276,10 @@ export const AppearanceSettingsSection = memo(
                   <span className="truncate text-xs font-medium text-foreground">
                     {config.label}
                   </span>
-                </button>
+                </ToggleGroupItem>
               );
             })}
-          </div>
+          </ToggleGroup>
         </fieldset>
 
         {/* Modo de Cor */}
@@ -279,23 +290,30 @@ export const AppearanceSettingsSection = memo(
           <legend className="text-sm font-medium text-foreground">
             Modo de cor
           </legend>
-          <div className="grid grid-cols-3 gap-1.5">
+          <ToggleGroup
+            value={[colorMode]}
+            onValueChange={(colorMode) => {
+              const nextColorMode = colorMode[0] as ColorMode;
+              handleSelectColorMode(nextColorMode);
+            }}
+            className="w-full grid grid-cols-3 gap-1.5"
+            size="sm"
+          >
             {COLOR_MODE_OPTIONS.map((option) => {
               const isSelected = colorMode === option.id;
               return (
-                <Button
+                <ToggleGroupItem
                   key={option.id}
-                  type="button"
-                  size="sm"
+                  value={option.id}
                   variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
-                  onClick={() => handleSelectColorMode(option.id)}
+                  className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
-                </Button>
+                </ToggleGroupItem>
               );
             })}
-          </div>
+          </ToggleGroup>
           <p
             id="settings-color-mode-hint"
             className={cn(
@@ -314,21 +332,24 @@ export const AppearanceSettingsSection = memo(
           <legend className="text-sm font-medium text-foreground">
             Tipografia
           </legend>
-          <div className="grid grid-cols-3 gap-1.5">
+          <ToggleGroup
+            value={[fontFamily]}
+            onValueChange={(values) => {
+              const nextFontFamily = values[0] as FontFamily;
+              handleSelectFontFamily(nextFontFamily);
+            }}
+            className="w-full grid grid-cols-3 gap-1.5"
+            size="lg"
+          >
             {FONT_FAMILY_OPTIONS.map((option) => {
               const isSelected = fontFamily === option.id;
               return (
-                <button
+                <ToggleGroupItem
                   key={option.id}
-                  type="button"
+                  value={option.id}
+                  variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
-                  onClick={() => handleSelectFontFamily(option.id)}
-                  className={cn(
-                    "flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2 text-center transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isSelected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border/70 bg-background/60 text-foreground hover:bg-accent/50",
-                  )}
+                  className="flex flex-col p-2 h-fit aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   <span
                     className={cn(
@@ -350,10 +371,10 @@ export const AppearanceSettingsSection = memo(
                       {option.description}
                     </span>
                   ) : null}
-                </button>
+                </ToggleGroupItem>
               );
             })}
-          </div>
+          </ToggleGroup>
         </fieldset>
 
         {/* Tamanho da Fonte */}
@@ -361,23 +382,31 @@ export const AppearanceSettingsSection = memo(
           <legend className="text-sm font-medium text-foreground">
             Tamanho da fonte
           </legend>
-          <div className="grid grid-cols-3 gap-1.5">
+          <ToggleGroup
+            value={[fontScale]}
+            onValueChange={(values) => {
+              const nextFontScale = values[0] as FontScale;
+              handleSelectFontScale(nextFontScale);
+            }}
+            className="w-full grid grid-cols-3 gap-1.5"
+            size="sm"
+          >
             {FONT_SCALE_OPTIONS.map((option) => {
               const isSelected = fontScale === option.id;
               return (
-                <Button
+                <ToggleGroupItem
                   key={option.id}
-                  type="button"
+                  value={option.id}
                   size="sm"
                   variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
-                  onClick={() => handleSelectFontScale(option.id)}
+                  className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
-                </Button>
+                </ToggleGroupItem>
               );
             })}
-          </div>
+          </ToggleGroup>
         </fieldset>
 
         {/* Densidade da Grade */}
@@ -385,23 +414,31 @@ export const AppearanceSettingsSection = memo(
           <legend className="text-sm font-medium text-foreground">
             Densidade da grade
           </legend>
-          <div className="grid grid-cols-2 gap-1.5">
+          <ToggleGroup
+            value={[density]}
+            onValueChange={(values) => {
+              const nextDensity = values[0] as Density;
+              handleSelectDensity(nextDensity);
+            }}
+            className="w-full grid grid-cols-2 gap-1.5"
+            size="sm"
+          >
             {DENSITY_OPTIONS.map((option) => {
               const isSelected = density === option.id;
               return (
-                <Button
+                <ToggleGroupItem
                   key={option.id}
-                  type="button"
+                  value={option.id}
                   size="sm"
                   variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
-                  onClick={() => handleSelectDensity(option.id)}
+                  className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
-                </Button>
+                </ToggleGroupItem>
               );
             })}
-          </div>
+          </ToggleGroup>
         </fieldset>
 
         {/* Imagem de Fundo Local */}
