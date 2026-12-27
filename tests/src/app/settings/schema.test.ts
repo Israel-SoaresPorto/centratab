@@ -83,6 +83,7 @@ describe("settings schema", () => {
         fontFamily: "mono",
         fontScale: "lg",
         density: "compact",
+        hasBackgroundImage: true,
       },
     });
 
@@ -115,6 +116,7 @@ describe("settings schema", () => {
         fontFamily: "mono",
         fontScale: "lg",
         density: "compact",
+        hasBackgroundImage: true,
       },
     });
   });
@@ -135,6 +137,33 @@ describe("settings schema", () => {
       ...DEFAULT_APPEARANCE_SETTINGS,
       theme: "soft-paper",
     });
+  });
+
+  it("normaliza hasBackgroundImage com fallback seguro para false", () => {
+    expect(
+      normalizeUserSettings({
+        version: 1,
+        appearance: {
+          hasBackgroundImage: true,
+        },
+      }).appearance.hasBackgroundImage,
+    ).toBe(true);
+
+    expect(
+      normalizeUserSettings({
+        version: 1,
+        appearance: {
+          hasBackgroundImage: "invalido",
+        },
+      }).appearance.hasBackgroundImage,
+    ).toBe(false);
+
+    expect(
+      normalizeUserSettings({
+        version: 1,
+        appearance: {},
+      }).appearance.hasBackgroundImage,
+    ).toBe(false);
   });
 
   it("normaliza features com fallback seguro quando valores são inválidos", () => {
