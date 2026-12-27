@@ -99,7 +99,7 @@ export function createDefaultUserSettings(): UserSettings {
   };
 }
 
-function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
+export function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
   if (!isRecord(raw)) {
     return { ...DEFAULT_APPEARANCE_SETTINGS };
   }
