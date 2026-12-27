@@ -31,6 +31,7 @@ export function SearchBar({ className }: SearchBarProps) {
     <form
       role="search"
       aria-label="Pesquisa na web"
+      data-slot="search-bar"
       onSubmit={handleSubmit}
       onKeyDown={handleFormKeyDown}
       className={cn(

@@ -26,3 +26,9 @@
 :root[data-has-background="true"] [data-slot="background-readable-text"] {
   text-shadow: 0 1px 6px color-mix(in oklch, var(--background) 80%, transparent);
 }
+
+:root[data-has-background="true"] [data-slot="search-bar"],
+:root[data-has-background="true"] [data-slot="settings-trigger"] {
+  background-color: color-mix(in oklch, var(--card) 82%, transparent);
+  backdrop-filter: blur(12px);
+}

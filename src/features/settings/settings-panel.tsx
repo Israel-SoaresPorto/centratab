@@ -30,7 +30,12 @@ export function SettingsPanel() {
         trigger={
           <TooltipTrigger
             render={
-              <Button variant="ghost" size="icon" aria-label="Configurações" />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Configurações"
+                data-slot="settings-trigger"
+              />
             }
           >
             <Settings className="size-4" aria-hidden="true" />
