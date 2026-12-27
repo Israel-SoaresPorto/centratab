@@ -6,6 +6,23 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-active);
   }
+}
+
+/* Filtro de dessaturação dos favicons em repouso, revertido no hover/foco do card */
+[data-slot="shortcut-favicon"] {
+  filter: var(--favicon-filter);
+  transition: filter 150ms ease;
+}
+
+.group\/card:hover [data-slot="shortcut-favicon"],
+.group\/card:focus-within [data-slot="shortcut-favicon"] {
+  filter: none;
+}
+
+/* Legibilidade automática quando há imagem de fundo local ativa */
+:root[data-has-background="true"] [data-slot="background-readable-text"] {
+  text-shadow: 0 1px 6px color-mix(in oklch, var(--background) 80%, transparent);
 }

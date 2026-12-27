@@ -16,10 +16,23 @@ const createMemoryStorage = () => {
   };
 };
 
+const createMatchMedia = (prefersDark = false) =>
+  vi.fn().mockImplementation((query: string) => ({
+    matches: query === "(prefers-color-scheme: dark)" ? prefersDark : false,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+
 beforeEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.stubGlobal("localStorage", createMemoryStorage());
+  vi.stubGlobal("matchMedia", createMatchMedia(false));
   fakeBrowser.reset();
 });
 
