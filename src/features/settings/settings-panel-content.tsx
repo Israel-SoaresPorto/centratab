@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { AppearanceSettingsSection } from "@/features/settings/appearance-settings-section";
 import { useSettings } from "@/features/settings/settings-context";
 import { Switch } from "@/shared/components/ui/switch";
 
@@ -22,7 +23,11 @@ export function SettingsPanelContent() {
   );
 
   return (
-    <div className="flex flex-col gap-4 py-1">
+    <div className="flex flex-col gap-6 py-1">
+      <AppearanceSettingsSection />
+
+      <hr className="border-border/70" />
+
       <section
         aria-labelledby="settings-features-heading"
         className="space-y-3"

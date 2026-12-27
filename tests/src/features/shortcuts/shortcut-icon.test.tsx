@@ -33,8 +33,8 @@ describe("ShortcutIcon", () => {
 
     const iconWrapper = container.querySelector('[data-slot="shortcut-icon"]');
     const favicon = container.querySelector('[data-slot="shortcut-favicon"]');
-    expect(iconWrapper).toHaveClass("size-[var(--shortcut-icon-size)]");
-    expect(favicon).toHaveClass("size-[var(--shortcut-favicon-size)]");
+    expect(iconWrapper).toHaveClass("size-(--shortcut-icon-size)");
+    expect(favicon).toHaveClass("size-(--shortcut-favicon-size)");
 
     rerender(
       <ShortcutIcon url="javascript:alert(1)" title="Mini" variant="mini" />,

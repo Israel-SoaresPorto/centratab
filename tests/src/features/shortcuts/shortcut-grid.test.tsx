@@ -198,7 +198,7 @@ describe("ShortcutsGrid", () => {
     expect(grid).toHaveClass(
       "grid-cols-[repeat(auto-fill,var(--shortcut-card-width))]",
     );
-    expect(grid).toHaveClass("gap-[var(--shortcut-grid-gap)]");
+    expect(grid).toHaveClass("gap-(--shortcut-grid-gap)");
 
     document.documentElement.dataset.density = "compact";
     expect(document.documentElement.dataset.density).toBe("compact");

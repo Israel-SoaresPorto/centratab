@@ -17,16 +17,20 @@ const SettingsPanelContent = lazy(() =>
 );
 
 /**
- * Gatilho e painel Dialog de configurações da tela Início.
+ * Gatilho e painel lateral (Sheet) de configurações da tela Início,
+ * permitindo visualizar o Live Preview da aparência em tempo real.
  */
 export function SettingsPanel() {
   return (
     <Tooltip>
       <ExpandablePanel
         id={SETTINGS_PANEL_ID}
-        variant="dialog"
+        variant="sheet"
+        side="right"
         title="Configurações"
-        description="Personalize as funcionalidades exibidas na tela inicial."
+        description="Personalize a aparência e as funcionalidades exibidas na tela inicial."
+        contentClassName="w-full h-[90%] sm:w-100 rounded-md"
+        overlayClassName="bg-background/5 supports-backdrop-filter:backdrop-blur-none"
         trigger={
           <TooltipTrigger
             render={
