@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { Switch } from "@/shared/components/ui/switch";
 import { useSettings } from "./settings-context";
 
