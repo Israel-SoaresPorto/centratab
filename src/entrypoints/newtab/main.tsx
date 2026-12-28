@@ -1,4 +1,8 @@
 import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/merriweather/400.css";
+import "@fontsource/merriweather/500.css";
+import "@fontsource/merriweather/700.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@/styles/theme.css";

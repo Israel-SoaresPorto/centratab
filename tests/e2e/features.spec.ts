@@ -3,7 +3,7 @@ import type { ExtensionGlobal } from "./helpers/types";
 
 test.describe("Recursos da extensão", () => {
   test("desabilita/habilita o relógio na aba", async ({
-    settingsPanel,
+    featuresSettings,
     newtabPage,
   }) => {
     const clockElement = newtabPage.getByRole("region", {
@@ -12,8 +12,8 @@ test.describe("Recursos da extensão", () => {
     await expect(clockElement).toBeVisible();
 
     // Desabilitar o relógio
-    await settingsPanel.open();
-    await settingsPanel.toggleClock();
+    await featuresSettings.open();
+    await featuresSettings.toggleClock();
 
     // Verificar se o relógio foi desativado nas configurações
     await expect
@@ -31,15 +31,15 @@ test.describe("Recursos da extensão", () => {
     // Refresh a página
     await newtabPage.reload();
 
-    await expect(settingsPanel.triggerButton).toBeVisible();
+    await expect(featuresSettings.triggerButton).toBeVisible();
 
     // Verificar se o relógio foi removido
     await expect(clockElement).not.toBeVisible();
 
     // Habilitar o relógio
-    await settingsPanel.open();
-    await settingsPanel.toggleClock();
-    await settingsPanel.close();
+    await featuresSettings.open();
+    await featuresSettings.toggleClock();
+    await featuresSettings.close();
 
     // Verificar se o relógio foi reativado
     await expect(clockElement).toBeVisible();

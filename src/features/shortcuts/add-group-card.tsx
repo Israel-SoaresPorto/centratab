@@ -24,17 +24,23 @@ export const AddGroupCard = memo(function AddGroupCard({
       onClick={openAddGroup}
       aria-label="Novo grupo"
       className={cn(
-        "group flex w-27.5 h-fit p-4 cursor-pointer flex-col items-center justify-center gap-2.5 text-muted-foreground transition-colors hover:text-foreground hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "group flex h-fit w-full cursor-pointer flex-col items-center justify-center gap-(--shortcut-card-gap) p-(--shortcut-card-padding) text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
       <span
         aria-hidden="true"
-        className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 transition-colors group-hover:border-primary/50 group-hover:bg-muted group-hover:transform group-hover:scale-105"
+        data-slot="shortcut-tile-surface"
+        className="flex size-(--shortcut-icon-size) shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 transition-colors group-hover:scale-105 group-hover:border-primary/50 group-hover:bg-muted"
       >
         <FolderPlus className="size-5" aria-hidden="true" />
       </span>
-      <span className="w-full truncate text-xs font-medium">Novo grupo</span>
+      <span
+        data-slot="background-readable-text"
+        className="w-full truncate text-xs font-medium"
+      >
+        Novo grupo
+      </span>
     </Button>
   );
 });

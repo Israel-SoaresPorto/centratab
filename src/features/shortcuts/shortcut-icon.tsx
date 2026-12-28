@@ -52,7 +52,7 @@ export function ShortcutIcon({
       className={cn(
         isMini
           ? "flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-background/80 text-muted-foreground"
-          : "flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
+          : "flex size-(--shortcut-icon-size) shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground",
         className,
       )}
     >
@@ -60,6 +60,7 @@ export function ShortcutIcon({
         <img
           src={faviconUrl}
           alt={`Favicon de ${title}`}
+          data-slot="shortcut-favicon"
           width={size}
           height={size}
           loading="eager"
@@ -70,14 +71,14 @@ export function ShortcutIcon({
           className={
             isMini
               ? "size-3.5 rounded-[2px] object-contain"
-              : "size-8 rounded-sm object-contain"
+              : "size-(--shortcut-favicon-size) rounded-sm object-contain"
           }
         />
       ) : (
         <span
           className={
             isMini
-              ? "text-[0.625rem] leading-none font-semibold text-foreground select-none"
+              ? "text-[max(0.6875rem,11px)] leading-none font-semibold text-foreground select-none"
               : "text-sm font-semibold text-foreground select-none"
           }
         >

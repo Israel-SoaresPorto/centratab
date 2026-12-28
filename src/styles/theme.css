@@ -29,12 +29,42 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 
-  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-family-sans);
+  --font-serif: var(--font-family-serif);
+  --font-mono: var(--font-family-mono);
+  --font-active: var(--main-font);
+
+  /* Piso mínimo de 11px em toda a escala tipográfica */
+  --text-xs: max(0.75rem, 11px);
+  --text-xs--line-height: 1.4;
+  --text-sm: max(0.875rem, 11px);
 }
 
-/* Clean Minimal — Light (padrão) */
+/* Base e Clean Minimal — Light (padrão) */
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
+  --font-family-sans:
+    "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-family-serif:
+    "Merriweather", Georgia, Cambria, "Times New Roman", serif;
+  --font-family-mono:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, monospace;
+  --main-font: var(--font-family-sans);
+
+  /* Densidade da grade de atalhos (spacious padrão) */
+  --shortcut-card-width: 6.875rem;
+  --shortcut-grid-gap: 0.5rem;
+  --shortcut-card-padding: 1rem;
+  --shortcut-card-gap: 0.625rem;
+  --shortcut-icon-size: 3rem;
+  --shortcut-favicon-size: 2rem;
+  --shortcut-actions-top: 0.375rem;
+  --shortcut-actions-right: 1.25rem;
+  --shortcut-actions-size: 1.5rem;
+
+  /* Clean Minimal — Light */
   --background: oklch(1 0 0);
   --foreground: oklch(0.2178 0 0);
   --card: oklch(0.9756 0.0026 106.45);
@@ -56,11 +86,13 @@
   --input: oklch(0.9183 0.0027 106.45);
   --ring: oklch(0.5461 0.2152 262.88);
   --favicon-filter: grayscale(60%);
+  --bg-scrim: color-mix(in oklch, var(--background) 58%, transparent);
 }
 
-/* Clean Minimal — Dark */
+/* Fallback antes da definição de data-color-mode quando o SO está em modo escuro */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-color-mode]) {
+    color-scheme: dark;
     --background: oklch(0.1913 0 0);
     --foreground: oklch(0.9304 0.0027 106.45);
     --card: oklch(0.235 0 0);
@@ -82,5 +114,300 @@
     --input: oklch(0.3012 0 0);
     --ring: oklch(0.6231 0.188 259.81);
     --favicon-filter: grayscale(50%) brightness(0.9);
+    --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
   }
+}
+
+/* ============================================================================
+ * 1. Clean Minimal
+ * ========================================================================== */
+:root[data-theme="clean-minimal"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.1913 0 0);
+  --foreground: oklch(0.9304 0.0027 106.45);
+  --card: oklch(0.235 0 0);
+  --card-foreground: oklch(0.9304 0.0027 106.45);
+  --popover: oklch(0.235 0 0);
+  --popover-foreground: oklch(0.9304 0.0027 106.45);
+  --primary: oklch(0.6231 0.188 259.81);
+  --primary-foreground: oklch(1 0 0);
+  --primary-hover: oklch(0.7137 0.1434 254.62);
+  --secondary: oklch(0.235 0 0);
+  --secondary-foreground: oklch(0.9304 0.0027 106.45);
+  --muted: oklch(0.285 0 0);
+  --muted-foreground: oklch(0.6328 0.0029 106.48);
+  --faint-foreground: oklch(0.4669 0.0032 106.52);
+  --accent: oklch(0.285 0 0);
+  --accent-foreground: oklch(0.9304 0.0027 106.45);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.3012 0 0);
+  --input: oklch(0.3012 0 0);
+  --ring: oklch(0.6231 0.188 259.81);
+  --favicon-filter: grayscale(50%) brightness(0.9);
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * 2. Soft Paper
+ * ========================================================================== */
+:root[data-theme="soft-paper"][data-color-mode="light"] {
+  color-scheme: light;
+  --background: oklch(0.9568 0.0119 79.78);
+  --foreground: oklch(0.2652 0.0269 81.1);
+  --card: oklch(0.9316 0.0169 88);
+  --card-foreground: oklch(0.2652 0.0269 81.1);
+  --popover: oklch(0.9316 0.0169 88);
+  --popover-foreground: oklch(0.2652 0.0269 81.1);
+  --primary: oklch(0.5224 0.0763 57.2);
+  --primary-foreground: oklch(0.975 0.008 80);
+  --primary-hover: oklch(0.4287 0.0619 49.44);
+  --secondary: oklch(0.9316 0.0169 88);
+  --secondary-foreground: oklch(0.2652 0.0269 81.1);
+  --muted: oklch(0.8995 0.0191 83.06);
+  --muted-foreground: oklch(0.4838 0.0362 74.73);
+  --faint-foreground: oklch(0.6546 0.0286 71.01);
+  --accent: oklch(0.8995 0.0191 83.06);
+  --accent-foreground: oklch(0.2652 0.0269 81.1);
+  --destructive: oklch(0.56 0.21 27);
+  --border: oklch(0.8607 0.0186 78.23);
+  --input: oklch(0.8607 0.0186 78.23);
+  --ring: oklch(0.5224 0.0763 57.2);
+  --favicon-filter: sepia(20%) grayscale(30%);
+  --bg-scrim: color-mix(in oklch, var(--background) 58%, transparent);
+}
+
+:root[data-theme="soft-paper"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.211 0.0162 84.42);
+  --foreground: oklch(0.8988 0.0298 80.65);
+  --card: oklch(0.2465 0.0164 79.45);
+  --card-foreground: oklch(0.8988 0.0298 80.65);
+  --popover: oklch(0.2465 0.0164 79.45);
+  --popover-foreground: oklch(0.8988 0.0298 80.65);
+  --primary: oklch(0.7146 0.0795 68.54);
+  --primary-foreground: oklch(0.211 0.0162 84.42);
+  --primary-hover: oklch(0.766 0.0748 66.32);
+  --secondary: oklch(0.2465 0.0164 79.45);
+  --secondary-foreground: oklch(0.8988 0.0298 80.65);
+  --muted: oklch(0.2808 0.0167 74.94);
+  --muted-foreground: oklch(0.6605 0.0415 79.86);
+  --faint-foreground: oklch(0.4873 0.0367 82.53);
+  --accent: oklch(0.2808 0.0167 74.94);
+  --accent-foreground: oklch(0.8988 0.0298 80.65);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.2975 0.0201 76.62);
+  --input: oklch(0.2975 0.0201 76.62);
+  --ring: oklch(0.7146 0.0795 68.54);
+  --favicon-filter: sepia(30%) grayscale(40%) brightness(0.85);
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * 3. Dracula (sempre escuro)
+ * ========================================================================== */
+:root[data-theme="dracula"] {
+  color-scheme: dark;
+  --background: oklch(0.2882 0.0221 277.51);
+  --foreground: oklch(0.9775 0.0079 106.55);
+  --card: oklch(0.2554 0.0188 280.49);
+  --card-foreground: oklch(0.9775 0.0079 106.55);
+  --popover: oklch(0.2554 0.0188 280.49);
+  --popover-foreground: oklch(0.9775 0.0079 106.55);
+  --primary: oklch(0.742 0.1485 301.88);
+  --primary-foreground: oklch(0.2554 0.0188 280.49);
+  --primary-hover: oklch(0.7546 0.1831 346.81);
+  --secondary: oklch(0.2554 0.0188 280.49);
+  --secondary-foreground: oklch(0.9775 0.0079 106.55);
+  --muted: oklch(0.3402 0.0266 276.05);
+  --muted-foreground: oklch(0.5598 0.0803 270.09);
+  --faint-foreground: oklch(0.4028 0.0322 277.83);
+  --accent: oklch(0.3402 0.0266 276.05);
+  --accent-foreground: oklch(0.9775 0.0079 106.55);
+  --destructive: oklch(0.68 0.21 20);
+  --border: oklch(0.4028 0.0322 277.83);
+  --input: oklch(0.4028 0.0322 277.83);
+  --ring: oklch(0.742 0.1485 301.88);
+  --favicon-filter: none;
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * 4. Nord
+ * ========================================================================== */
+:root[data-theme="nord"][data-color-mode="light"] {
+  color-scheme: light;
+  --background: oklch(0.9513 0.0074 260.73);
+  --foreground: oklch(0.3244 0.0229 264.18);
+  --card: oklch(0.933 0.0104 261.79);
+  --card-foreground: oklch(0.3244 0.0229 264.18);
+  --popover: oklch(0.933 0.0104 261.79);
+  --popover-foreground: oklch(0.3244 0.0229 264.18);
+  --primary: oklch(0.5944 0.0772 254.03);
+  --primary-foreground: oklch(0.98 0.004 260);
+  --primary-hover: oklch(0.6965 0.0591 248.69);
+  --secondary: oklch(0.933 0.0104 261.79);
+  --secondary-foreground: oklch(0.3244 0.0229 264.18);
+  --muted: oklch(0.8993 0.0164 262.75);
+  --muted-foreground: oklch(0.4523 0.0352 264.13);
+  --faint-foreground: oklch(0.6217 0.0286 253.66);
+  --accent: oklch(0.8993 0.0164 262.75);
+  --accent-foreground: oklch(0.3244 0.0229 264.18);
+  --destructive: oklch(0.56 0.16 18);
+  --border: oklch(0.8993 0.0164 262.75);
+  --input: oklch(0.8993 0.0164 262.75);
+  --ring: oklch(0.5944 0.0772 254.03);
+  --favicon-filter: saturate(80%);
+  --bg-scrim: color-mix(in oklch, var(--background) 58%, transparent);
+}
+
+:root[data-theme="nord"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.3244 0.0229 264.18);
+  --foreground: oklch(0.9513 0.0074 260.73);
+  --card: oklch(0.3792 0.029 266.47);
+  --card-foreground: oklch(0.9513 0.0074 260.73);
+  --popover: oklch(0.3792 0.029 266.47);
+  --popover-foreground: oklch(0.9513 0.0074 260.73);
+  --primary: oklch(0.7746 0.0622 217.47);
+  --primary-foreground: oklch(0.25 0.02 264);
+  --primary-hover: oklch(0.7629 0.0477 194.49);
+  --secondary: oklch(0.3792 0.029 266.47);
+  --secondary-foreground: oklch(0.9513 0.0074 260.73);
+  --muted: oklch(0.4157 0.0324 264.13);
+  --muted-foreground: oklch(0.8993 0.0164 262.75);
+  --faint-foreground: oklch(0.6217 0.0286 253.66);
+  --accent: oklch(0.4157 0.0324 264.13);
+  --accent-foreground: oklch(0.9513 0.0074 260.73);
+  --destructive: oklch(0.68 0.16 18);
+  --border: oklch(0.4157 0.0324 264.13);
+  --input: oklch(0.4157 0.0324 264.13);
+  --ring: oklch(0.7746 0.0622 217.47);
+  --favicon-filter: saturate(70%) brightness(0.9);
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * 5. Sage & Nature
+ * ========================================================================== */
+:root[data-theme="sage-nature"][data-color-mode="light"] {
+  color-scheme: light;
+  --background: oklch(0.963 0.0068 145.52);
+  --foreground: oklch(0.2644 0.0204 150.78);
+  --card: oklch(0.9429 0.0102 145.49);
+  --card-foreground: oklch(0.2644 0.0204 150.78);
+  --popover: oklch(0.9429 0.0102 145.49);
+  --popover-foreground: oklch(0.2644 0.0204 150.78);
+  --primary: oklch(0.5406 0.0773 152.71);
+  --primary-foreground: oklch(0.98 0.005 145);
+  --primary-hover: oklch(0.4639 0.0659 153.89);
+  --secondary: oklch(0.9429 0.0102 145.49);
+  --secondary-foreground: oklch(0.2644 0.0204 150.78);
+  --muted: oklch(0.9136 0.0137 145.46);
+  --muted-foreground: oklch(0.4597 0.0378 147.63);
+  --faint-foreground: oklch(0.6312 0.0346 153.74);
+  --accent: oklch(0.9136 0.0137 145.46);
+  --accent-foreground: oklch(0.2644 0.0204 150.78);
+  --destructive: oklch(0.56 0.2 26);
+  --border: oklch(0.8779 0.0173 145.43);
+  --input: oklch(0.8779 0.0173 145.43);
+  --ring: oklch(0.5406 0.0773 152.71);
+  --favicon-filter: saturate(70%) hue-rotate(10deg);
+  --bg-scrim: color-mix(in oklch, var(--background) 58%, transparent);
+}
+
+:root[data-theme="sage-nature"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.2158 0.018 148.35);
+  --foreground: oklch(0.9151 0.0253 149.07);
+  --card: oklch(0.2588 0.0241 147.24);
+  --card-foreground: oklch(0.9151 0.0253 149.07);
+  --popover: oklch(0.2588 0.0241 147.24);
+  --popover-foreground: oklch(0.9151 0.0253 149.07);
+  --primary: oklch(0.6953 0.1002 152);
+  --primary-foreground: oklch(0.2158 0.018 148.35);
+  --primary-hover: oklch(0.7629 0.0963 152.22);
+  --secondary: oklch(0.2588 0.0241 147.24);
+  --secondary-foreground: oklch(0.9151 0.0253 149.07);
+  --muted: oklch(0.2946 0.0243 149.63);
+  --muted-foreground: oklch(0.6534 0.0567 146.53);
+  --faint-foreground: oklch(0.4597 0.0378 147.63);
+  --accent: oklch(0.2946 0.0243 149.63);
+  --accent-foreground: oklch(0.9151 0.0253 149.07);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.3374 0.0321 148.18);
+  --input: oklch(0.3374 0.0321 148.18);
+  --ring: oklch(0.6953 0.1002 152);
+  --favicon-filter: saturate(60%) brightness(0.85) hue-rotate(10deg);
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * 6. Midnight (sempre escuro)
+ * ========================================================================== */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.9551 0 0);
+  --card: oklch(0.1591 0 0);
+  --card-foreground: oklch(0.9551 0 0);
+  --popover: oklch(0.1591 0 0);
+  --popover-foreground: oklch(0.9551 0 0);
+  --primary: oklch(0.9067 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --primary-hover: oklch(1 0 0);
+  --secondary: oklch(0.1591 0 0);
+  --secondary-foreground: oklch(0.9551 0 0);
+  --muted: oklch(0.2178 0 0);
+  --muted-foreground: oklch(0.5452 0 0);
+  --faint-foreground: oklch(0.3715 0 0);
+  --accent: oklch(0.2178 0 0);
+  --accent-foreground: oklch(0.9551 0 0);
+  --destructive: oklch(0.68 0.21 22);
+  --border: oklch(0.235 0 0);
+  --input: oklch(0.235 0 0);
+  --ring: oklch(0.9067 0 0);
+  --favicon-filter: grayscale(40%) brightness(0.8);
+  --bg-scrim: color-mix(in oklch, var(--background) 62%, transparent);
+}
+
+/* ============================================================================
+ * Tipografia: famílias e escalas
+ * ========================================================================== */
+:root[data-font-family="sans"] {
+  --main-font: var(--font-family-sans);
+}
+
+:root[data-font-family="serif"] {
+  --main-font: var(--font-family-serif);
+}
+
+:root[data-font-family="mono"] {
+  --main-font: var(--font-family-mono);
+}
+
+:root[data-font-scale="sm"] {
+  font-size: 87.5%;
+}
+
+:root[data-font-scale="md"] {
+  font-size: 100%;
+}
+
+:root[data-font-scale="lg"] {
+  font-size: 112.5%;
+}
+
+/* ============================================================================
+ * Densidade da grade de atalhos
+ * ========================================================================== */
+:root[data-density="compact"] {
+  --shortcut-card-width: 5.5rem;
+  --shortcut-grid-gap: 0.25rem;
+  --shortcut-card-padding: 0.5rem;
+  --shortcut-card-gap: 0.375rem;
+  --shortcut-icon-size: 2.5rem;
+  --shortcut-favicon-size: 1.625rem;
+  --shortcut-actions-top: 0.05rem;
+  --shortcut-actions-right: 0.875rem;
+  --shortcut-actions-size: 1.25rem;
 }

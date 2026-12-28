@@ -35,6 +35,7 @@ export interface ExpandablePanelProps {
   children: ReactNode;
   fallback?: ReactNode;
   contentClassName?: string;
+  overlayClassName?: string;
 }
 
 function DefaultPanelFallback() {
@@ -63,6 +64,7 @@ export function ExpandablePanel({
   children,
   fallback,
   contentClassName,
+  overlayClassName,
 }: ExpandablePanelProps) {
   const { isPanelOpen, openPanel, closePanel } = usePanels();
   const open = isPanelOpen(id);
@@ -88,7 +90,11 @@ export function ExpandablePanel({
     return (
       <Sheet open={open} onOpenChange={handleOpenChange}>
         {trigger ? <SheetTrigger render={trigger} /> : null}
-        <SheetContent side={side} className={contentClassName}>
+        <SheetContent
+          side={side}
+          className={contentClassName}
+          overlayClassName={overlayClassName}
+        >
           <SheetHeader>
             <SheetTitle>{title}</SheetTitle>
             {description ? (

@@ -226,7 +226,10 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
             {activeGroup !== null ? (
               <BackToRootButton isDraggingShortcut={isDraggingShortcut} />
             ) : null}
-            <h2 className="truncate text-base font-semibold text-foreground">
+            <h2
+              data-slot="background-readable-text"
+              className="truncate text-base font-semibold text-foreground"
+            >
               {activeGroup?.title ?? "Atalhos"}
             </h2>
           </div>
@@ -263,7 +266,10 @@ export function ShortcutsGrid({ className }: ShortcutsGridProps) {
           )}
         </div>
 
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(0,106px))] justify-center gap-2 min-h-[30vh]">
+        <ul
+          data-slot="shortcut-grid"
+          className="grid min-h-[30vh] grid-cols-[repeat(auto-fill,var(--shortcut-card-width))] justify-center gap-(--shortcut-grid-gap)"
+        >
           {visibleGroups.length > 0 ? (
             <SortableContext items={groupDndIds} strategy={rectSortingStrategy}>
               {visibleGroups.map((group, index) => (

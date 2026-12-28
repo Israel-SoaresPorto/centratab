@@ -19,10 +19,30 @@ describe("ShortcutIcon", () => {
 
     const img = getByRole("img", { hidden: true });
     expect(img).not.toBeNull();
+    expect(img).toHaveAttribute("data-slot", "shortcut-favicon");
     expect(img?.getAttribute("src")).toContain("/_favicon/");
     expect(img?.getAttribute("src")).toContain(
       encodeURIComponent("https://github.com/"),
     );
+  });
+
+  it("aplica tokens de densidade na variante default e garante piso de 11px no monograma mini", () => {
+    const { container, rerender, getByText } = render(
+      <ShortcutIcon url="https://github.com" title="GitHub" />,
+    );
+
+    const iconWrapper = container.querySelector('[data-slot="shortcut-icon"]');
+    const favicon = container.querySelector('[data-slot="shortcut-favicon"]');
+    expect(iconWrapper).toHaveClass("size-(--shortcut-icon-size)");
+    expect(favicon).toHaveClass("size-(--shortcut-favicon-size)");
+
+    rerender(
+      <ShortcutIcon url="javascript:alert(1)" title="Mini" variant="mini" />,
+    );
+
+    const monogram = getByText("M");
+    expect(monogram).toHaveClass("text-[max(0.6875rem,11px)]");
+    expect(monogram).not.toHaveClass("text-[0.625rem]");
   });
 
   it("renderiza monograma em caso de erro na imagem", () => {

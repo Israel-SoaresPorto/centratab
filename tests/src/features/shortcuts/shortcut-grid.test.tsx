@@ -184,4 +184,29 @@ describe("ShortcutsGrid", () => {
     );
     expect(actions.requestDeleteGroup).toHaveBeenCalledWith(workGroup);
   });
+
+  it("usa variáveis CSS de densidade na grade e mantém integridade entre spacious e compact", () => {
+    const { container } = renderWithShortcutsContext(<ShortcutsGrid />, {
+      data: {
+        visibleShortcuts: DEFAULT_SHORTCUTS,
+        groups: [{ id: "dev", title: "Dev" }],
+      },
+    });
+
+    const grid = container.querySelector('[data-slot="shortcut-grid"]');
+    expect(grid).toBeInTheDocument();
+    expect(grid).toHaveClass(
+      "grid-cols-[repeat(auto-fill,var(--shortcut-card-width))]",
+    );
+    expect(grid).toHaveClass("gap-(--shortcut-grid-gap)");
+
+    document.documentElement.dataset.density = "compact";
+    expect(document.documentElement.dataset.density).toBe("compact");
+    expect(screen.getAllByRole("link")).toHaveLength(DEFAULT_SHORTCUTS.length);
+    expect(screen.getByRole("button", { name: "Dev" })).toBeInTheDocument();
+
+    document.documentElement.dataset.density = "spacious";
+    expect(document.documentElement.dataset.density).toBe("spacious");
+    delete document.documentElement.dataset.density;
+  });
 });

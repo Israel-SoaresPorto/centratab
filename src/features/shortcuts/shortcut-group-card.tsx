@@ -131,7 +131,8 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
       data-drop-target={isDropTarget ? "true" : undefined}
       {...(isDragOverlay ? undefined : listeners)}
       className={cn(
-        "group/card relative rounded-xl transition-shadow w-27.5",
+        "group/card relative rounded-xl transition-shadow",
+        isDragOverlay ? "w-(--shortcut-card-width)" : "w-full",
         isDragging && !isDragOverlay ? "opacity-40" : null,
         isDropTarget ? "bg-accent/60 ring-2 ring-primary" : null,
       )}
@@ -141,14 +142,15 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
         variant="ghost"
         onClick={handleOpenClick}
         className={cn(
-          "flex w-full min-w-0 cursor-pointer h-fit flex-col items-center justify-center gap-2.5 rounded-xl p-4 hover:bg-transparent text-center text-card-foreground transition-colors outline-none hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "flex h-fit w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-(--shortcut-card-gap) rounded-xl p-(--shortcut-card-padding) text-center text-card-foreground transition-colors outline-none hover:bg-transparent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           className,
         )}
       >
         {previewShortcuts.length > 0 ? (
           <span
             aria-hidden="true"
-            className="grid size-12 shrink-0 grid-cols-2 place-items-center gap-1 rounded-lg bg-muted p-1.5 transition-transform group-hover/card:scale-105"
+            data-slot="shortcut-tile-surface"
+            className="grid size-(--shortcut-icon-size) shrink-0 grid-cols-2 place-items-center gap-1 rounded-lg bg-muted p-1.5 transition-transform group-hover/card:scale-105"
           >
             {previewShortcuts.map((shortcut) => (
               <ShortcutIcon
@@ -163,7 +165,8 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-transform group-hover/card:scale-105"
+            data-slot="shortcut-tile-surface"
+            className="flex size-(--shortcut-icon-size) shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-transform group-hover/card:scale-105"
           >
             <Folder
               className="size-6 text-muted-foreground"
@@ -171,7 +174,10 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
             />
           </span>
         )}
-        <span className="w-full truncate text-sm font-medium">
+        <span
+          data-slot="background-readable-text"
+          className="w-full truncate text-xs font-medium"
+        >
           {group.title}
         </span>
       </Button>
@@ -187,7 +193,7 @@ export const ShortcutGroupCard = memo(function ShortcutGroupCard({
                 aria-label={`Ações do grupo ${group.title}`}
                 onPointerDown={stopEventPropagation}
                 onClick={stopEventPropagation}
-                className="absolute top-1.5 right-6 opacity-0 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
+                className="size-(--shortcut-actions-size) absolute top-(--shortcut-actions-top) right-(--shortcut-actions-right) opacity-0 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 data-popup-open:opacity-100"
               />
             }
           >

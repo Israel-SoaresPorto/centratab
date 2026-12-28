@@ -42,6 +42,7 @@ export interface AppearanceSettings {
   fontFamily: FontFamily;
   fontScale: FontScale;
   density: Density;
+  hasBackgroundImage: boolean;
 }
 
 export interface FeaturesSettings {
@@ -66,6 +67,7 @@ export const DEFAULT_APPEARANCE_SETTINGS: Readonly<AppearanceSettings> = {
   fontFamily: "sans",
   fontScale: "md",
   density: "spacious",
+  hasBackgroundImage: false,
 };
 
 /**
@@ -97,7 +99,7 @@ export function createDefaultUserSettings(): UserSettings {
   };
 }
 
-function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
+export function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
   if (!isRecord(raw)) {
     return { ...DEFAULT_APPEARANCE_SETTINGS };
   }
@@ -118,6 +120,10 @@ function normalizeAppearanceSettings(raw: unknown): AppearanceSettings {
     density: isOneOf(raw.density, DENSITIES)
       ? raw.density
       : DEFAULT_APPEARANCE_SETTINGS.density,
+    hasBackgroundImage:
+      typeof raw.hasBackgroundImage === "boolean"
+        ? raw.hasBackgroundImage
+        : DEFAULT_APPEARANCE_SETTINGS.hasBackgroundImage,
   };
 }
 
