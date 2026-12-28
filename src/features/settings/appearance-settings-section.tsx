@@ -217,6 +217,7 @@ export const AppearanceSettingsSection = memo(
             value={[theme]}
             onValueChange={(values) => {
               const nextTheme = values[0] as ThemeId;
+              if (!nextTheme) return;
               handleSelectTheme(nextTheme);
             }}
             className="w-full grid grid-cols-2 gap-1.5"
@@ -235,7 +236,6 @@ export const AppearanceSettingsSection = memo(
                 <ToggleGroupItem
                   key={config.id}
                   value={config.id}
-                  aria-pressed={isSelected}
                   className={cn(
                     "flex cursor-pointer flex-col items-start gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring h-fit",
                     isSelected
@@ -294,6 +294,7 @@ export const AppearanceSettingsSection = memo(
             value={[colorMode]}
             onValueChange={(colorMode) => {
               const nextColorMode = colorMode[0] as ColorMode;
+              if (!nextColorMode) return;
               handleSelectColorMode(nextColorMode);
             }}
             className="w-full grid grid-cols-3 gap-1.5"
@@ -306,7 +307,6 @@ export const AppearanceSettingsSection = memo(
                   key={option.id}
                   value={option.id}
                   variant={isSelected ? "default" : "outline"}
-                  aria-pressed={isSelected}
                   className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
@@ -349,7 +349,6 @@ export const AppearanceSettingsSection = memo(
                   value={option.id}
                   variant={isSelected ? "default" : "outline"}
                   aria-label={option.label}
-                  aria-pressed={isSelected}
                   className="flex flex-col p-2 h-fit aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   <span
@@ -387,6 +386,7 @@ export const AppearanceSettingsSection = memo(
             value={[fontScale]}
             onValueChange={(values) => {
               const nextFontScale = values[0] as FontScale;
+              if (!nextFontScale) return;
               handleSelectFontScale(nextFontScale);
             }}
             className="w-full grid grid-cols-3 gap-1.5"
@@ -400,7 +400,6 @@ export const AppearanceSettingsSection = memo(
                   value={option.id}
                   size="sm"
                   variant={isSelected ? "default" : "outline"}
-                  aria-pressed={isSelected}
                   className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
@@ -419,6 +418,7 @@ export const AppearanceSettingsSection = memo(
             value={[density]}
             onValueChange={(values) => {
               const nextDensity = values[0] as Density;
+              if (!nextDensity) return;
               handleSelectDensity(nextDensity);
             }}
             className="w-full grid grid-cols-2 gap-1.5"
@@ -432,7 +432,6 @@ export const AppearanceSettingsSection = memo(
                   value={option.id}
                   size="sm"
                   variant={isSelected ? "default" : "outline"}
-                  aria-pressed={isSelected}
                   className="aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >
                   {option.label}
@@ -484,11 +483,11 @@ export const AppearanceSettingsSection = memo(
             Armazenada localmente para uso offline (JPEG, PNG, WebP, AVIF ou GIF
             até 15 MB), com contraste automático.
           </p>
-          {backgroundError ? (
+          {backgroundError && (
             <p role="alert" className="text-xs font-medium text-destructive">
               {backgroundError}
             </p>
-          ) : null}
+          )}
         </fieldset>
       </section>
     );
