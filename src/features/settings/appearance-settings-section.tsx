@@ -348,6 +348,7 @@ export const AppearanceSettingsSection = memo(
                   key={option.id}
                   value={option.id}
                   variant={isSelected ? "default" : "outline"}
+                  aria-label={option.label}
                   aria-pressed={isSelected}
                   className="flex flex-col p-2 h-fit aria-pressed:bg-primary aria-pressed:text-primary-foreground bg-background/60 text-foreground hover:bg-accent/50"
                 >

@@ -6,10 +6,11 @@ import {
   chromium,
   type Page,
 } from "@playwright/test";
-import { SearchBarPage } from "./pages/search-bar.page";
-import { ShortcutsPage } from "./pages/shortcuts.page";
-import { SettingsPanelPage } from "./pages/settings-panel.page";
+import { AppearanceSettingsPage } from "./pages/appearance.page";
 import { FeaturesSettingsPage } from "./pages/features-settings.page";
+import { SearchBarPage } from "./pages/search-bar.page";
+import { SettingsPanelPage } from "./pages/settings-panel.page";
+import { ShortcutsPage } from "./pages/shortcuts.page";
 
 const EXTENSION_PATH = path.resolve(
   import.meta.dirname,
@@ -22,6 +23,7 @@ export interface NewTabContext {
   newtabPage: Page;
   settingsPanel: SettingsPanelPage;
   featuresSettings: FeaturesSettingsPage;
+  appearanceSettings: AppearanceSettingsPage;
   searchBar: SearchBarPage;
   shortcuts: ShortcutsPage;
 }
@@ -90,6 +92,11 @@ export const test = base.extend<NewTabContext>({
   settingsPanel: async ({ newtabPage }, use) => {
     const settingsPanel = new SettingsPanelPage(newtabPage);
     await use(settingsPanel);
+  },
+
+  appearanceSettings: async ({ newtabPage }, use) => {
+    const appearanceSettings = new AppearanceSettingsPage(newtabPage);
+    await use(appearanceSettings);
   },
 
   featuresSettings: async ({ newtabPage }, use) => {
