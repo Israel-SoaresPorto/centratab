@@ -9,8 +9,8 @@ O **CentraTab** é uma extensão de navegador de nova aba minimalista, rápida e
 ### Stack principal
 
 - **Framework de extensão:** `wxt` + `@wxt-dev/module-react`
-- **UI:** React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Base UI (`@base-ui/react`), shadcn (`style: "base-nova"`), `lucide-react`, `class-variance-authority`
-- **Tipografia:** `@fontsource-variable/inter` (embutida localmente para uso offline)
+- **UI:** React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Base UI (`@base-ui/react`), shadcn (`style: "base-nova"`), `@dnd-kit/*` (`core`, `sortable`, `utilities`), `lucide-react`, `class-variance-authority`
+- **Tipografia:** `@fontsource-variable/inter`, `@fontsource/merriweather`, `@fontsource-variable/jetbrains-mono` (embutidas localmente para uso offline)
 - **Testes:** Vitest 5 (`WxtVitest`), Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`), `jsdom` (unitários e integração); Playwright (`@playwright/test`) para testes E2E
 - **Lint e formatação:** Biome (`@biomejs/biome`, configurado em `biome.json`)
 - **Gerenciador de pacotes:** `pnpm` (CI usa `pnpm@10` e Node.js `22`)
@@ -20,13 +20,14 @@ O **CentraTab** é uma extensão de navegador de nova aba minimalista, rápida e
 ```text
 src/
 ├── entrypoints/newtab/  # Ponto de entrada da página de nova aba (App.tsx, main.tsx, index.html)
-├── app/                 # Configurações (config/) e schema/contexto de preferências (settings/)
-├── features/            # Funcionalidades independentes (clock/, search/, shortcuts/)
-├── shared/              # Componentes reutilizáveis (components/, components/ui/) e utils (cn.ts)
-├── platform/            # Camada de acesso a APIs do navegador via wxt/browser (ex.: favicon.ts, search.ts, storage.ts)
-├── styles/              # Tema (theme.css) e estilos base (base.css)
-└── assets/              # Assets internos importados via bundler
+├── app/                 # Configurações (config/), domínio (domain/) e schema/backup de preferências (settings/)
+├── features/            # Funcionalidades independentes (appearance/, clock/, search/, settings/, shortcuts/)
+├── shared/              # Componentes reutilizáveis (components/, components/expandable-panel/, components/ui/) e utils (cn.ts, url.ts, etc.)
+├── platform/            # Camada de acesso a APIs do navegador e persistência local (favicon.ts, search.ts, storage.ts, background-storage.ts, appearance-cache.ts)
+└── styles/              # Tokens de temas em OKLCH (theme.css) e estilos base (base.css)
 ```
+
+`public/theme-init.js` é carregado de forma síncrona no `<head>` para aplicar tema, modo de cor, fonte e fundo inicial antes do primeiro paint (prevenção de FOUC, compatível com CSP do MV3).
 
 Regra de separação: isole chamadas a `wxt/browser` em `src/platform/`, configurações e estado de preferências em `src/app/`, e UI em `entrypoints/`, `features/` e `shared/`.
 
@@ -68,9 +69,10 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 
 ### Estilos e tema
 
-- `src/styles/theme.css` define tokens em OKLCH com suporte automático a tema claro e escuro via `@media (prefers-color-scheme: dark)`.
-- `src/styles/base.css` usa `@reference "./theme.css";` e define estilos em `@layer base`.
-- A fonte `Inter Variable` é importada em `src/entrypoints/newtab/main.tsx`.
+- `src/styles/theme.css` define tokens em OKLCH para os 6 temas (`Clean Minimal`, `Soft Paper`, `Dracula`, `Nord`, `Sage & Nature` e `Midnight`), com suporte a modo claro/escuro (`Sistema`, `Claro`, `Escuro`, mantendo `Dracula` e `Midnight` fixos escuros), escalas de fonte em `rem` (piso mínimo de `11px`) e densidade da grade de atalhos (`spacious` / `compact`).
+- `src/styles/base.css` usa `@reference "./theme.css";`, define estilos em `@layer base` e sobrescreve estilos injetados em páginas de extensão do Chrome via `:root body`.
+- As fontes locais (`Inter Variable`, `Merriweather` e `JetBrains Mono Variable`) são importadas em `src/entrypoints/newtab/main.tsx`.
+- A prevenção de FOUC é feita via `public/theme-init.js` lendo o cache leve em `localStorage` (`src/platform/appearance-cache.ts`).
 
 ## Instruções de Testes
 
@@ -95,10 +97,10 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
   - `*.spec.ts`: especificações dos fluxos ponta a ponta.
   - `fixtures.ts`: carrega `.output/chrome-mv3` via `chromium.launchPersistentContext` com `channel: "chromium"`, abre `chrome://newtab`, falha o teste em caso de `pageerror` e expõe `newtabPage`, `extensionId`, `settingsPanel` e `searchBar`.
   - `pages/*.page.ts`: Page Objects com locators acessíveis (`getByRole`).
-  - `helpers.ts`: tipos e helpers auxiliares locais dos testes E2E.
+  - `helpers/*.ts`: tipos e helpers auxiliares locais dos testes E2E (`appearance.ts`, `features.ts`, `shortcuts.ts`, `types.ts`).
 - **Boas práticas no projeto:**
   - Intercepte requisições externas com `context.route` / `page.route` + `route.fulfill(...)` para manter os testes offline e determinísticos.
-  - Evite instalar `@types/chrome` globalmente; prefira tipagem local em `tests/e2e/helpers.ts` para não poluir `src/` com a global `chrome`.
+  - Evite instalar `@types/chrome` globalmente; prefira tipagem local em `tests/e2e/helpers/types.ts` para não poluir `src/` com a global `chrome`.
   - Em testes com `reload()`, aguarde a persistência em `chrome.storage.local` antes de recarregar e aguarde um elemento pós-hidratação (`isLoaded === true`) antes de asserções de ausência de elementos.
 
 ## Estilo de Código e Convenções
@@ -120,10 +122,10 @@ Execute na raiz do repositório (`/mnt/nvme0n1p6/israel/Projetos/centratab`):
 
 ## Segurança e Privacidade
 
-- Permissões mínimas no manifest (`wxt.config.ts`): apenas `["favicon"]`.
-- **Sem requisições externas:** favicons são lidos exclusivamente do cache local do navegador (`_favicon/`) via `src/platform/favicon.ts`.
-- **Validação de URLs:** sempre valide URLs de atalhos ou links externos com `parseSafeHttpUrl()` (permite apenas `http:` e `https:`).
-- Mantenha a extensão funcional offline (fontes e ícones locais).
+- Permissões mínimas no manifest (`wxt.config.ts`): apenas `["favicon", "search", "storage"]` (sem `host_permissions`).
+- **Sem requisições externas:** favicons são lidos exclusivamente do cache local do navegador (`_favicon/`) via `src/platform/favicon.ts`, fontes e ícones são embutidos localmente e a imagem de fundo fica armazenada no IndexedDB (`src/platform/background-storage.ts`).
+- **Validação de URLs e importação:** sempre valide URLs de atalhos ou links externos com `parseSafeHttpUrl()` (permite apenas `http:` e `https:`) e valide estritamente backups JSON importados (`src/app/settings/backup.ts`).
+- Mantenha a extensão funcional offline (fontes, ícones e armazenamento locais).
 
 ## Convenções de Commit e PR
 
