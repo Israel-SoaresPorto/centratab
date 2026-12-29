@@ -1,10 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 
 export class SettingsPanelPage {
+  readonly page: Page;
   readonly triggerButton: Locator;
   readonly dialog: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
+    this.page = page;
     this.triggerButton = page.getByRole("button", { name: "Configurações" });
     this.dialog = page.getByRole("dialog", { name: "Configurações" });
   }
