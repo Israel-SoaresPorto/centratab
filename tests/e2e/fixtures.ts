@@ -7,6 +7,7 @@ import {
   type Page,
 } from "@playwright/test";
 import { AppearanceSettingsPage } from "./pages/appearance.page";
+import { BackupSettingsPage } from "./pages/backup-settings.page";
 import { FeaturesSettingsPage } from "./pages/features-settings.page";
 import { SearchBarPage } from "./pages/search-bar.page";
 import { SettingsPanelPage } from "./pages/settings-panel.page";
@@ -24,6 +25,7 @@ export interface NewTabContext {
   settingsPanel: SettingsPanelPage;
   featuresSettings: FeaturesSettingsPage;
   appearanceSettings: AppearanceSettingsPage;
+  backupSettings: BackupSettingsPage;
   searchBar: SearchBarPage;
   shortcuts: ShortcutsPage;
 }
@@ -102,6 +104,11 @@ export const test = base.extend<NewTabContext>({
   featuresSettings: async ({ newtabPage }, use) => {
     const settingsPanel = new FeaturesSettingsPage(newtabPage);
     await use(settingsPanel);
+  },
+
+  backupSettings: async ({ newtabPage }, use) => {
+    const backupSettings = new BackupSettingsPage(newtabPage);
+    await use(backupSettings);
   },
 
   searchBar: async ({ newtabPage }, use) => {

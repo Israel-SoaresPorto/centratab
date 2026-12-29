@@ -138,7 +138,13 @@ export class ShortcutsPage {
   }
 
   async goToShortcutGroupByName(name: string): Promise<void> {
-    const groupItem = this.getShortcutGroupItemByName(name);
+    const groupItem = this.getShortcutGroupItemByName(name).getByRole(
+      "button",
+      {
+        name,
+        exact: true,
+      },
+    );
     await groupItem.click();
   }
 
