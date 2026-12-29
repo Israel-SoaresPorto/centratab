@@ -14,6 +14,7 @@ export function Clock({ className }: ClockProps) {
   return (
     <section
       aria-label="Relógio e data"
+      data-slot="background-readable-text"
       className={cn(
         "flex flex-col items-center gap-2 text-center select-none",
         className,

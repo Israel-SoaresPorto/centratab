@@ -1,5 +1,5 @@
-import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "wxt";
 
 // See https://wxt.dev/api/reference/wxt/interfaces/inlineconfig.html
 export default defineConfig({
@@ -10,7 +10,7 @@ export default defineConfig({
   }),
   manifest: {
     name: "centratab",
-    version: "0.1.0",
-    permissions: ["favicon"],
+    version: "0.2.0",
+    permissions: ["favicon", "search", "storage"],
   },
 });

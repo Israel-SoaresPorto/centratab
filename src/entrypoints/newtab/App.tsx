@@ -1,42 +1,47 @@
-import { useState } from "react";
-import type { ViewId } from "@/app/types";
-import {
-  getEnabledViews,
-  resolveActiveView,
-  type ViewDefinition,
-} from "@/app/view-registry";
-import { SidebarRail } from "@/shared/components/sidebar-rail";
+import { BackgroundLayer } from "@/features/appearance/background-layer";
+import { useAppearance } from "@/features/appearance/use-appearance";
+import { Clock } from "@/features/clock/clock";
+import { SearchBar } from "@/features/search/search-bar";
+import FeatureEnable from "@/features/settings/feature-enable";
+import { useSettings } from "@/features/settings/settings-context";
+import { SettingsPanel } from "@/features/settings/settings-panel";
+import { ShortcutsSection } from "@/features/shortcuts/shortcuts-section";
+import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { cn } from "@/shared/utils/cn";
 
-export interface AppProps {
-  views?: ViewDefinition[];
-}
+export function App() {
+  const { isLoaded } = useSettings();
+  const { backgroundImageUrl } = useAppearance();
 
-export function App({ views = getEnabledViews() }: AppProps) {
-  const [selectedViewId, setSelectedViewId] = useState<ViewId | null>(
-    () => views[0]?.id ?? null,
-  );
-
-  const activeView = resolveActiveView(views, selectedViewId);
-  const ActiveComponent = activeView?.component ?? null;
+  if (!isLoaded) {
+    return <div className="min-h-screen bg-background text-foreground" />;
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SidebarRail
-        views={views}
-        activeViewId={activeView?.id ?? null}
-        onSelectView={setSelectedViewId}
-      />
-
-      <main className="min-h-screen pl-14">
-        {ActiveComponent ? (
-          <ActiveComponent />
-        ) : (
-          <div className="flex min-h-screen items-center justify-center p-6 text-sm text-muted-foreground">
-            Nenhuma view ativa configurada.
-          </div>
+    <TooltipProvider>
+      <div
+        className={cn(
+          "relative isolate min-h-screen text-foreground",
+          backgroundImageUrl ? "bg-transparent" : "bg-background",
         )}
-      </main>
-    </div>
+      >
+        {backgroundImageUrl ? (
+          <BackgroundLayer imageUrl={backgroundImageUrl} />
+        ) : null}
+
+        <header className="fixed top-4 right-4 z-10 flex items-center gap-2">
+          <SettingsPanel />
+        </header>
+
+        <main className="mx-auto flex min-h-screen w-full max-w-screen-lg flex-col items-center justify-center gap-10 px-6 py-8">
+          <FeatureEnable feature="clock">
+            <Clock />
+          </FeatureEnable>
+          <SearchBar />
+          <ShortcutsSection />
+        </main>
+      </div>
+    </TooltipProvider>
   );
 }
 
